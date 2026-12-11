@@ -1,0 +1,12 @@
+-- =====================================================================
+-- Student   : Kevin Bizimana
+-- Student ID: 29005
+-- Group     : <your group>
+-- Project   : Rwanda Community Water Point Functionality and
+--             Maintenance Tracking System
+-- PDB       : <your pdb name>
+-- File      : <file name>
+-- Purpose   : <what this script does>
+-- =====================================================================
+-- Every script must start with this header (required in Phases III-VII).
+-- Copy it to the top of each .sql file, then delete this file.

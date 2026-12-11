@@ -1,0 +1,24 @@
+# Never commit secrets (Phase VII rule)
+.env
+*.env
+config.local.*
+secrets.*
+wallet/
+*.sso
+*.p12
+tnsnames.ora
+sqlnet.ora
+
+# Oracle / tooling noise
+*.log
+*.bad
+*.dsc
+*.trc
+*.trm
+__pycache__/
+.venv/
+node_modules/
+.vscode/
+.idea/
+Thumbs.db
+~$*
