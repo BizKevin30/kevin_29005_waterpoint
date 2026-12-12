@@ -1,0 +1,70 @@
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+TABLE_NAME															 TABLESPACE_NAME
+-------------------------------------------------------------------------------------------------------------------------------- ------------------------------
+DISTRICT															 WATERPOINT_DATA
+ESCALATION															 WATERPOINT_DATA
+FAULT_REPORT															 WATERPOINT_DATA
+INSPECTION															 WATERPOINT_DATA
+MAINT_TICKET															 WATERPOINT_DATA
+ORGANIZATION															 WATERPOINT_DATA
+PART_USAGE															 WATERPOINT_DATA
+PROVINCE															 WATERPOINT_DATA
+REPAIR_ACTIVITY 														 WATERPOINT_DATA
+SECTOR																 WATERPOINT_DATA
+SPARE_PART															 WATERPOINT_DATA
+SYSTEM_PARAMETER														 WATERPOINT_DATA
+TECHNICIAN															 WATERPOINT_DATA
+WATER_POINT															 WATERPOINT_DATA
+WATER_SOURCE_TYPE														 WATERPOINT_DATA
+WATER_TECH															 WATERPOINT_DATA
+
+16 rows selected.
+

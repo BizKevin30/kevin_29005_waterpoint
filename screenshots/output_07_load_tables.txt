@@ -1,0 +1,136 @@
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+5 rows created.
+
+
+23 rows created.
+
+
+146 rows created.
+
+
+7 rows created.
+
+
+9 rows created.
+
+
+5 rows created.
+
+
+6114 rows created.
+
+
+6114 rows created.
+
+
+Commit complete.
+
+
+PL/SQL procedure successfully completed.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+Commit complete.
+
+Simulated tickets created: 1069
+
+PL/SQL procedure successfully completed.
+
+
+T			   N
+----------------- ----------
+province		   5
+district		  23
+sector			 146
+water_source_type	   7
+water_tech		   9
+organization		   5
+water_point		6114
+inspection		7090
+technician		  40
+spare_part		  18
+maint_ticket		1069
+fault_report		1943
+repair_activity 	1060
+part_usage		1537
+escalation		 899
+
+15 rows selected.
+

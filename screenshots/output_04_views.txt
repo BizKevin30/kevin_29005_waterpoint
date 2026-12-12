@@ -1,0 +1,27 @@
+﻿
+View created.
+
+
+View created.
+
+
+View created.
+
+
+View created.
+
+
+View created.
+
+
+VIEW_NAME		     R
+---------------------------- -
+VW_AUDIT_LOG		     Y
+VW_DISTRICT_FUNCTIONALITY    N
+VW_LOW_STOCK_PARTS	     N
+VW_MONTHLY_TICKET_SUMMARY    N
+VW_OPEN_TICKETS 	     Y
+VW_WATER_POINT_DETAILS	     N
+
+6 rows selected.
+

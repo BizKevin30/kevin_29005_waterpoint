@@ -1,0 +1,193 @@
+
+PDB
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+USER																 RUN_AT
+-------------------------------------------------------------------------------------------------------------------------------- ----------------
+TUE_29005_KEVIN_WATERPOINT_DB
+KEVIN_ADMIN															 2026-12-11 16:48
+
+
+1 row selected.
+
+
+PL/SQL procedure successfully completed.
+
+
+  V_TICKET
+----------
+	 3
+
+
+ V_WP_FREE
+----------
+	 1
+
+
+ V_WP_BUSY
+----------
+	18
+
+===================== 1. ON DELETE CASCADE ==========================
+Children of the ticket BEFORE delete
+
+   REPAIRS PART_USAGES ESCALATIONS LINKED_REPORTS
+---------- ----------- ----------- --------------
+	 1	     3		 3		2
+
+1 row selected.
+
+
+Savepoint created.
+
+
+1 row deleted.
+
+AFTER delete: repairs, part usage, escalations are gone (CASCADE, two levels deep)
+fault reports remain but lose their ticket link (SET NULL)
+
+   REPAIRS ESCALATIONS LINKED_REPORTS
+---------- ----------- --------------
+	 0	     0		    0
+
+1 row selected.
+
+
+Rollback complete.
+
+Inspections of a water point BEFORE / AFTER deleting the point (CASCADE)
+
+INSPECTIONS_BEFORE
+------------------
+		 1
+
+1 row selected.
+
+
+1 row deleted.
+
+
+INSPECTIONS_AFTER
+-----------------
+		0
+
+1 row selected.
+
+
+Rollback complete.
+
+===================== 2. ON DELETE SET NULL =========================
+Water points using technology 'Hand Pump - Afridev' BEFORE
+
+POINTS_WITH_AFRIDEV
+-------------------
+		154
+
+1 row selected.
+
+
+PL/SQL procedure successfully completed.
+
+
+POINTS_WITH_NULL_TECH_BEFORE
+----------------------------
+			2656
+
+1 row selected.
+
+
+1 row deleted.
+
+AFTER: the points still exist, their tech_id became NULL
+
+POINTS_STILL_POINTING
+---------------------
+		    0
+
+1 row selected.
+
+
+POINTS_WITH_NULL_TECH_AFTER
+---------------------------
+		       2810
+
+1 row selected.
+
+
+Rollback complete.
+
+Technician leaves: open tickets stay, technician_id set to NULL (back to the officer queue)
+
+TICKETS_OF_TECH
+---------------
+	      4
+
+1 row selected.
+
+DELETE FROM technician WHERE technician_id = :v_tech
+*
+ERROR at line 1:
+ORA-02292: integrity constraint (KEVIN_ADMIN.FK_REPAIR_ACTIVITY_TECHNICIAN) violated - child record found
+Help: https://docs.oracle.com/error-help/db/ora-02292/
+
+
+(ORA-02292 above = fk_repair_activity_technician protects repair history: a technician
+who already repaired something can only be deactivated, is_active = 'N')
+
+PL/SQL procedure successfully completed.
+
+
+OPEN_TICKETS_BEFORE
+-------------------
+		  1
+
+1 row selected.
+
+
+1 row deleted.
+
+
+OPEN_TICKETS_STILL_LINKED
+-------------------------
+			0
+
+1 row selected.
+
+
+OPEN_UNASSIGNED_NOW
+-------------------
+		  1
+
+1 row selected.
+
+
+Rollback complete.
+
+===================== 3. NO ACTION (default) =========================
+Delete a water point that has tickets and reports -> ORA-02292 (fk_fault_report_water_point / fk_maint_ticket_water_point)
+DELETE FROM water_point WHERE wp_id = :v_wp_busy
+*
+ERROR at line 1:
+ORA-02292: integrity constraint (KEVIN_ADMIN.FK_FAULT_REPORT_WATER_POINT) violated - child record found
+Help: https://docs.oracle.com/error-help/db/ora-02292/
+
+
+Delete a province that has districts -> ORA-02292 fk_district_province
+DELETE FROM province WHERE province_name_en = 'Northern Province'
+*
+ERROR at line 1:
+ORA-02292: integrity constraint (KEVIN_ADMIN.FK_DISTRICT_PROVINCE) violated - child record found
+Help: https://docs.oracle.com/error-help/db/ora-02292/
+
+
+Delete a spare part used in repairs -> ORA-02292 fk_part_usage_spare_part
+DELETE FROM spare_part WHERE part_id = (SELECT MIN(part_id) FROM part_usage)
+*
+ERROR at line 1:
+ORA-02292: integrity constraint (KEVIN_ADMIN.FK_PART_USAGE_SPARE_PART) violated - child record found
+Help: https://docs.oracle.com/error-help/db/ora-02292/
+
+
+
+Rollback complete.
+
+All test changes rolled back.

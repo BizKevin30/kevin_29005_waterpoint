@@ -1,0 +1,58 @@
+
+PL/SQL procedure successfully completed.
+
+
+Table created.
+
+
+Table created.
+
+1. Rows copied from STG_WPDX_RAW							  6114
+2. Trimmed leading/trailing spaces							  0
+3. Duplicate wpdx_id rows removed							  0
+4. Rows failing text->DATE/NUMBER conversion (to be fixed)				  0
+5. Province names mapped Kinyarwanda -> English 					  6114
+6. Organisation variant WaterAid UK -> WaterAid 					  13
+7. Organisation variant charity water -> charity: water 				  0
+8. Install year < 1960 or after report date set to NULL 				  78
+9. Population 0 set to NULL (unknown)							  1
+10. Status text mapped to FUNCTIONAL / NEEDS_REPAIR / NON_FUNCTIONAL			  6114
+11. Water availability mapped to Y/N/U							  6114
+12. Flagged: water available but rated Non-Functional (kept, rating wins)		  968
+13. Flagged: no water but rated Functional (kept, rating wins)				  1
+14. Payment text: en dash replaced by hyphen						  79
+15. is_urban True/False mapped to Y/N							  6114
+16. Fecal coliform value upper-cased							  2452
+17. Missing water source (kept NULL, FK optional)					  2376
+18. Missing water technology (kept NULL, FK optional)					  2656
+19. Missing population (kept NULL)							  2848
+20. Rows ready to load									  6114
+
+PL/SQL procedure successfully completed.
+
+
+   STEP_NO STEP_NAME								       ROWS_AFFECTED
+---------- --------------------------------------------------------------------------- -------------
+	 1 Rows copied from STG_WPDX_RAW							6114
+	 2 Trimmed leading/trailing spaces							   0
+	 3 Duplicate wpdx_id rows removed							   0
+	 4 Rows failing text->DATE/NUMBER conversion (to be fixed)				   0
+	 5 Province names mapped Kinyarwanda -> English 					6114
+	 6 Organisation variant WaterAid UK -> WaterAid 					  13
+	 7 Organisation variant charity water -> charity: water 				   0
+	 8 Install year < 1960 or after report date set to NULL 				  78
+	 9 Population 0 set to NULL (unknown)							   1
+	10 Status text mapped to FUNCTIONAL / NEEDS_REPAIR / NON_FUNCTIONAL			6114
+	11 Water availability mapped to Y/N/U							6114
+	12 Flagged: water available but rated Non-Functional (kept, rating wins)		 968
+	13 Flagged: no water but rated Functional (kept, rating wins)				   1
+	14 Payment text: en dash replaced by hyphen						  79
+	15 is_urban True/False mapped to Y/N							6114
+	16 Fecal coliform value upper-cased							2452
+	17 Missing water source (kept NULL, FK optional)					2376
+	18 Missing water technology (kept NULL, FK optional)					2656
+	19 Missing population (kept NULL)							2848
+	20 Rows ready to load									6114
+
+20 rows selected.
+

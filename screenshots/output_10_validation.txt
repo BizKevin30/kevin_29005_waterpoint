@@ -1,0 +1,236 @@
+
+PDB
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+USER																 RUN_AT
+-------------------------------------------------------------------------------------------------------------------------------- ----------------
+TUE_29005_KEVIN_WATERPOINT_DB
+KEVIN_ADMIN															 2026-12-11 16:48
+
+
+1 row selected.
+
+===== 1. Row counts: staging vs target (real data) =====
+
+SOURCE				  N
+------------------------ ----------
+stg_wpdx_raw (raw file)        6114
+stg_wpdx_clean (cleaned)       6114
+water_point (WPDX)	       6114
+inspection SURVEY (WPDX)       6114
+
+4 rows selected.
+
+Expected: all four equal (6114). Each raw record = one water point + its survey inspection.
+===== 1b. Distinct values in staging vs lookup tables =====
+
+T				     STAGING	 LOADED
+--------------------------------- ---------- ----------
+province				   5	      5
+district				  23	     23
+sector (district+name)			 146	    146
+water_source_type			   7	      7
+water_tech				   9	      9
+organization (reporter+installer)	   5	      5
+
+6 rows selected.
+
+Raw file had 6 organisation spellings; 'WaterAid UK' was merged into 'WaterAid' -> 5.
+===== 2. Orphan checks (every count must be 0) =====
+
+CHK					N
+------------------------------ ----------
+water_point without sector		0
+sector without district 		0
+inspection without water_point		0
+ticket without water_point		0
+report with unknown ticket		0
+repair without ticket			0
+part_usage without part 		0
+escalation without ticket		0
+
+8 rows selected.
+
+===== 3. Constraints still ENABLED and VALIDATED =====
+
+STATUS	 VALIDATED     CONSTRAINTS
+-------- ------------- -----------
+ENABLED  VALIDATED	       184
+ENABLED  NOT VALIDATED		 2
+
+2 rows selected.
+
+===== 4. Test queries =====
+-- 4a JOIN (5 tables): the 10 highest-priority open tickets with location
+
+TICKET_REF	     STATUS	 FAULT_CATEGORY  PRIORITY_SCORE DISTRICT     SECTOR	    TECHNICIAN	   SLA_DUE
+-------------------- ----------- --------------- -------------- ------------ -------------- -------------- ----------
+WP-2026-000336	     ASSIGNED	 PUMP_FAILURE		  17.46 Kicukiro     Gatenga	    TEC-KICRO-02   2026-11-05
+WP-2026-000525	     ASSIGNED	 NO_WATER		  16.55 Rulindo      Shyorongi	    TEC-RULDO-08   2026-12-14
+WP-2026-000985	     IN_PROGRESS BROKEN_TAP		  16.51 Ruhango      Ntongwe	    TEC-RUHGO-01   2026-12-07
+WP-2026-000920	     ASSIGNED	 BROKEN_TAP		  12.41 Gicumbi      Miyove	    TEC-GICBI-04   2026-12-13
+WP-2026-000677	     IN_PROGRESS PUMP_FAILURE		  12.37 Rulindo      Murambi	    TEC-RULDO-03   2026-12-01
+WP-2026-000948	     ASSIGNED	 OTHER			   12.2 Ruhango      Mbuye	    TEC-RUHGO-02   2026-12-09
+WP-2026-000323	     OPEN	 PUMP_FAILURE		   7.21 Rulindo      Ntarabana			   2026-12-15
+WP-2026-000017	     IN_PROGRESS NO_WATER		   4.82 Rulindo      Shyorongi	    TEC-RULDO-02   2026-11-12
+WP-2026-000297	     ASSIGNED	 PUMP_FAILURE		   4.68 Rulindo      Ntarabana	    TEC-RULDO-02   2026-11-26
+WP-2026-000302	     ASSIGNED	 PUMP_FAILURE		   4.57 Rulindo      Murambi	    TEC-RULDO-01   2026-11-25
+
+10 rows selected.
+
+-- 4b GROUP BY: tickets, average downtime and repair cost per fault category
+
+FAULT_CATEGORY	   TICKETS AVG_DOWNTIME_DAYS LABOUR_RWF
+--------------- ---------- ----------------- ----------
+NO_WATER	       313		10.9	4060200
+BROKEN_TAP	       236		13.9	3096600
+PIPE_BURST	       159		11.4	2060700
+LEAK		       131		12.2	1633200
+PUMP_FAILURE		93		13.5	1181400
+OTHER			78		12.8	 912900
+LOW_FLOW		48		  12	 555600
+WATER_QUALITY		11		 7.8	 143700
+
+8 rows selected.
+
+-- 4c GROUP BY + HAVING: reporting channels used more than 100 times
+
+CHANN	 REPORTS
+----- ----------
+USSD	     867
+SMS	     567
+APP	     309
+FIELD	     200
+
+4 rows selected.
+
+-- 4d SUBQUERY: water points with more than one survey/flow-test whose last status is still not functional
+
+REPEAT_PROBLEM_POINTS
+---------------------
+		    0
+
+1 row selected.
+
+-- 4e SUBQUERY (correlated): technicians whose average repair time beats their district average
+
+STAFF_CODE     DISTRICT 	MY_AVG
+-------------- ------------ ----------
+TEC-RULDO-04   Rulindo		   9.4
+TEC-RULDO-01   Rulindo		  10.3
+TEC-GICBI-01   Gicumbi		  10.8
+TEC-RULDO-08   Rulindo		  11.1
+TEC-GICBI-05   Gicumbi		  11.3
+TEC-GICBI-04   Gicumbi		  11.7
+TEC-GICBI-07   Gicumbi		  11.7
+TEC-RULDO-03   Rulindo		  11.8
+TEC-KICRO-03   Kicukiro 	  12.1
+TEC-KICRO-01   Kicukiro 	  12.3
+
+10 rows selected.
+
+-- 4f SUBQUERY (IN): spare parts never used yet
+
+PART_CODE	PART_NAME
+--------------- --------------------------------------------------------------------------------
+MP-PRESSW	Pressure switch
+
+1 row selected.
+
+===== 5. Views =====
+
+PROVINCE	   DISTRICT_ID DISTRICT     TOTAL_POINTS FUNCTIONAL NEEDS_REPAIR NON_FUNCTIONAL FUNCTIONALITY_PCT PEOPLE_AFFECTED
+------------------ ----------- ------------ ------------ ---------- ------------ -------------- ----------------- ---------------
+Northern Province	     2 Rulindo		    2378       1887	     146	    345 	     79.4	   103419
+Northern Province	     3 Gicumbi		    2266       2038	       0	    228 	     89.9	    40419
+Kigali City		     1 Kicukiro 	     858	524	       2	    332 	     61.1	   156401
+Southern Province	     4 Ruhango		     308	126	       0	    182 	     40.9	   146618
+Western Province	    16 Karongi		      54	 30	       0	     24 	     55.6	    32716
+Southern Province	    17 Nyamagabe	      37	 18	       0	     19 	     48.6	    47542
+Eastern Province	     6 Bugesera 	      35	 15	       0	     20 	     42.9	    41835
+Southern Province	    19 Nyanza		      29	  8	       0	     21 	     27.6	    37610
+
+8 rows selected.
+
+
+MONTH	TICKETS_OPENED TICKETS_CLOSED SLA_BREACHES AVG_DOWNTIME_DAYS
+------- -------------- -------------- ------------ -----------------
+2026-01 	    74		   70		38		12.4
+2026-02 	    99		   95		52		13.1
+2026-03 	   115		  106		59		13.4
+2026-04 	   108		  105		54		11.5
+2026-05 	    81		   75		40		12.2
+2026-06 	    94		   89		46		12.1
+2026-07 	    88		   84		43		10.4
+2026-08 	    79		   74		45		12.8
+2026-09 	   102		   96		56		12.7
+2026-10 	   114		  105		70		14.1
+2026-11 	    93		   68		48		 8.4
+2026-12 	    22		    9		 4		 3.1
+
+12 rows selected.
+
+
+TICKET_REF	     STATUS	 PRIORITY_SCORE  DAYS_OPEN I WPDX_CODE	    DISTRICT	 TECHNICIAN
+-------------------- ----------- -------------- ---------- - -------------- ------------ --------------
+WP-2026-000336	     ASSIGNED		  17.46       43.3 Y 6GCG23GR+CQG   Kicukiro	 TEC-KICRO-02
+WP-2026-000525	     ASSIGNED		  16.55        4.1 N 6GCF4WCV+P9M   Rulindo	 TEC-RULDO-08
+WP-2026-000985	     IN_PROGRESS	  16.51       11.4 Y 6G9FQW95+C5C   Ruhango	 TEC-RUHGO-01
+WP-2026-000920	     ASSIGNED		  12.41        5.1 N 6GCF9XPH+P7W   Gicumbi	 TEC-GICBI-04
+WP-2026-000677	     IN_PROGRESS	  12.37       17.2 Y 6GCG524G+WWW   Rulindo	 TEC-RULDO-03
+WP-2026-000948	     ASSIGNED		   12.2        9.3 Y 6G9FVR8H+G95   Ruhango	 TEC-RUHGO-02
+WP-2026-000323	     OPEN		   7.21        3.3 N 6GCG6467+4XX   Rulindo
+WP-2026-000017	     IN_PROGRESS	   4.82       36.3 Y 6GCF4X65+X5J   Rulindo	 TEC-RULDO-02
+
+8 rows selected.
+
+
+WPDX_CODE      PROVINCE 	  DISTRICT     SECTOR	      TECHNOLOGY	 REPORTING_ORG	    CURRENT_STATUS
+-------------- ------------------ ------------ -------------- ------------------ ------------------ ---------------
+6G9GX5GV+9VC   Kigali City	  Kicukiro     Masaka	      Public Tapstand	 Water For People   FUNCTIONAL
+6GCG2639+F9J   Kigali City	  Kicukiro     Masaka	      Public Tapstand	 Water For People   FUNCTIONAL
+6GCG267C+JRC   Kigali City	  Kicukiro     Masaka	      Public Tapstand	 Water For People   FUNCTIONAL
+6GCG252V+QV3   Kigali City	  Kicukiro     Masaka	      Public Tapstand	 Water For People   FUNCTIONAL
+6G9GW6V4+9RM   Kigali City	  Kicukiro     Masaka	      Public Tapstand	 Water For People   FUNCTIONAL
+
+5 rows selected.
+
+
+   PART_ID PART_CODE	   PART_NAME									     STOCK_QTY REORDER_LEVEL
+---------- --------------- -------------------------------------------------------------------------------- ---------- -------------
+	 4 VLV-FLOAT-25    Float valve 25 mm (reservoir)							     4		   5
+	 9 MTR-WAT-15	   Water meter 15 mm									     3		   4
+	13 HP-IM-CHAIN	   India Mark II chain assembly 							     5		   5
+	14 HP-IM-CYL	   India Mark II cylinder assembly							     2		   3
+	17 MP-PRESSW	   Pressure switch									     2		   2
+
+5 rows selected.
+
+===== 6. Execution plan BEFORE and AFTER composite index idx_fault_report_wp_reported =====
+Query run by register_fault on every new report: "is there already a report for this
+water point in the last 24 hours?"  (wp_id = :x AND reported_at > SYSDATE - 1)
+----- BEFORE (no index on wp_id: full table scan of FAULT_REPORT)
+
+PLAN_TABLE_OUTPUT
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 3132178303
+
+----------------------------------------------------------------
+| Id  | Operation	   | Name	  | Rows  | Cost (%CPU)|
+----------------------------------------------------------------
+|   0 | SELECT STATEMENT   |		  |	1 |    13   (0)|
+|   1 |  SORT AGGREGATE    |		  |	1 |	       |
+|   2 |   TABLE ACCESS FULL| FAULT_REPORT |	1 |    13   (0)|
+----------------------------------------------------------------
+----- AFTER (composite index: range scan, table not touched at all)
+
+PLAN_TABLE_OUTPUT
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Plan hash value: 3884800820
+
+-------------------------------------------------------------------------------
+| Id  | Operation	  | Name			 | Rows  | Cost (%CPU)|
+-------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT  |				 |     1 |     2   (0)|
+|   1 |  SORT AGGREGATE   |				 |     1 |	      |
+|   2 |   INDEX RANGE SCAN| IDX_FAULT_REPORT_WP_REPORTED |     1 |     2   (0)|
+-------------------------------------------------------------------------------

@@ -1,0 +1,106 @@
+
+SQL*Loader: Release 23.26.4.0.0 - Production on Fri Dec 11 16:45:01 2026
+Version 23.26.4.0.0
+
+Copyright (c) 1982, 2026, Oracle and/or its affiliates.  All rights reserved.
+
+Control File:   database/dml/wpdx_staging.ctl
+Character Set AL32UTF8 specified for all input.
+
+Data File:      data/raw/wpdx_enhanced.csv
+  Bad File:     screenshots/phase4_sqlldr.bad
+  Discard File:  none specified
+ 
+ (Allow all discards)
+
+Number to load: ALL
+Number to skip: 2
+Errors allowed: 0
+Bind array:     250 rows, maximum of 1048576 bytes
+Continuation:    none specified
+Path used:      Conventional
+Silent options: FEEDBACK
+Table STG_WPDX_RAW, loaded from every logical record.
+Insert option in effect for this table: TRUNCATE
+TRAILING NULLCOLS option in effect
+
+   Column Name                  Position   Len  Term Encl Datatype
+------------------------------ ---------- ----- ---- ---- ---------------------
+STG_ROW_NO                                                RECNUM
+LAT_DEG                             FIRST   400   ,  O(") CHARACTER            
+LON_DEG                              NEXT   400   ,  O(") CHARACTER            
+STATUS_ID                            NEXT   400   ,  O(") CHARACTER            
+REPORT_DATE                          NEXT   400   ,  O(") CHARACTER            
+SOURCE                               NEXT   400   ,  O(") CHARACTER            
+WATER_SOURCE_CLEAN                   NEXT   400   ,  O(") CHARACTER            
+WATER_TECH_CLEAN                     NEXT   400   ,  O(") CHARACTER            
+CLEAN_COUNTRY_ID                     NEXT   400   ,  O(") CHARACTER            
+CLEAN_COUNTRY_NAME                   NEXT   400   ,  O(") CHARACTER            
+CLEAN_ADM1                           NEXT   400   ,  O(") CHARACTER            
+CLEAN_ADM2                           NEXT   400   ,  O(") CHARACTER            
+CLEAN_ADM3                           NEXT   400   ,  O(") CHARACTER            
+CLEAN_ADM4                           NEXT   400   ,  O(") CHARACTER            
+ACTIVITY_ID                          NEXT   400   ,  O(") CHARACTER            
+SCHEME_ID                            NEXT   400   ,  O(") CHARACTER            
+WPDX_ID                              NEXT   400   ,  O(") CHARACTER            
+INSTALL_YEAR                         NEXT   400   ,  O(") CHARACTER            
+INSTALLER                            NEXT   400   ,  O(") CHARACTER            
+REHAB_YEAR                           NEXT   400   ,  O(") CHARACTER            
+REHABILITATOR                        NEXT   400   ,  O(") CHARACTER            
+MANAGEMENT_CLEAN                     NEXT   400   ,  O(") CHARACTER            
+PAY_CLEAN                            NEXT   400   ,  O(") CHARACTER            
+STATUS_CLEAN                         NEXT   400   ,  O(") CHARACTER            
+FECAL_COLIFORM_PRESENCE              NEXT   400   ,  O(") CHARACTER            
+FECAL_COLIFORM_VALUE                 NEXT   400   ,  O(") CHARACTER            
+SUBJECTIVE_QUALITY                   NEXT   400   ,  O(") CHARACTER            
+NOTES                                NEXT   400   ,  O(") CHARACTER            
+LOCAL_POPULATION                     NEXT   400   ,  O(") CHARACTER            
+ASSIGNED_POPULATION                  NEXT   400   ,  O(") CHARACTER            
+FACILITY_TYPE                        NEXT   400   ,  O(") CHARACTER            
+WATER_SOURCE_CATEGORY                NEXT   400   ,  O(") CHARACTER            
+WATER_TECH_CATEGORY                  NEXT   400   ,  O(") CHARACTER            
+CREATED_TIMESTAMP                    NEXT   400   ,  O(") CHARACTER            
+DATASET_TITLE                        NEXT   400   ,  O(") CHARACTER            
+REHAB_PRIORITY                       NEXT   400   ,  O(") CHARACTER            
+WOULD_GAIN_ACCESS                    NEXT   400   ,  O(") CHARACTER            
+USAGE_CAP                            NEXT   400   ,  O(") CHARACTER            
+CRITICALITY                          NEXT   400   ,  O(") CHARACTER            
+PRESSURE                             NEXT   400   ,  O(") CHARACTER            
+DISTANCE_TO_PRIMARY                  NEXT   400   ,  O(") CHARACTER            
+DISTANCE_TO_SECONDARY                NEXT   400   ,  O(") CHARACTER            
+DISTANCE_TO_TERTIARY                 NEXT   400   ,  O(") CHARACTER            
+DISTANCE_TO_CITY                     NEXT   400   ,  O(") CHARACTER            
+DISTANCE_TO_TOWN                     NEXT   400   ,  O(") CHARACTER            
+IS_URBAN                             NEXT   400   ,  O(") CHARACTER            
+DAYS_SINCE_REPORT                    NEXT   400   ,  O(") CHARACTER            
+STALENESS                            NEXT   400   ,  O(") CHARACTER            
+PREDICTION_YES_0Y                    NEXT   400   ,  O(") CHARACTER            
+PREDICTION_YES_2Y                    NEXT   400   ,  O(") CHARACTER            
+PREDICTION_NO_0Y                     NEXT   400   ,  O(") CHARACTER            
+PREDICTION_NO_2Y                     NEXT   400   ,  O(") CHARACTER            
+PREDICTED_STATUS_0Y                  NEXT   400   ,  O(") CHARACTER            
+PREDICTED_STATUS_2Y                  NEXT   400   ,  O(") CHARACTER            
+PREDICTED_CATEGORY                   NEXT   400   ,  O(") CHARACTER            
+
+value used for ROWS parameter changed from 250 to 48
+
+Table STG_WPDX_RAW:
+  6114 Rows successfully loaded.
+  0 Rows not loaded due to data errors.
+  0 Rows not loaded because all WHEN clauses were failed.
+  0 Rows not loaded because all fields were null.
+
+
+Space allocated for bind array:                1043088 bytes(48 rows)
+Read   buffer bytes: 1048576
+
+Total logical records skipped:          2
+Total logical records read:          6114
+Total logical records rejected:         0
+Total logical records discarded:        0
+
+Run began on Fri Dec 11 16:45:01 2026
+Run ended on Fri Dec 11 16:45:02 2026
+
+Elapsed time was:     00:00:01.37
+CPU time was:         00:00:00.24

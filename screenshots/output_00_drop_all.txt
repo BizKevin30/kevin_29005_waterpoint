@@ -1,0 +1,4 @@
+Schema emptied.
+
+PL/SQL procedure successfully completed.
+
