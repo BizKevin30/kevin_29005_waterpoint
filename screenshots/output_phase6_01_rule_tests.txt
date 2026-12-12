@@ -1,0 +1,214 @@
+﻿
+PDB			       USER																REAL_CLOCK
+------------------------------ -------------------------------------------------------------------------------------------------------------------------------- -----------------------------
+TUE_29005_KEVIN_WATERPOINT_DB  KEVIN_ADMIN															Fri 2026-12-11 17:03
+
+1 row selected.
+
+
+PL/SQL procedure successfully completed.
+
+===== 0. Unit tests of fn_check_restriction (NULL = allowed) =====
+
+CASE_NAME					 RESULT
+------------------------------------------------ ---------------------------------------------
+Wed 09-Dec-2026 				 WEEKDAY (Wednesday)
+Sat 12-Dec-2026 (weekend)
+Sun 13-Dec-2026 (weekend)
+Fri 25-Dec-2026 Christmas (weekday + holiday)	 PUBLIC HOLIDAY: Christmas Day
+Sat 26-Dec-2026 Boxing Day (holiday on weekend)  PUBLIC HOLIDAY: Boxing Day
+Sat 02-Jan-2027, today=15-Dec (year boundary)	 PUBLIC HOLIDAY: Day after New Year's Day
+Sat 02-Jan-2027, today=01-Dec (outside window)
+Mon 01-Feb-2027, today=31-Jan (month end)	 PUBLIC HOLIDAY: National Heroes' Day
+Sat 04-Jul-2026 Liberation Day			 PUBLIC HOLIDAY: Liberation Day
+
+9 rows selected.
+
+
+===== 1. Real clock today =====
+(on a Monday-Friday this INSERT is DENIED; on a weekend it is ALLOWED and rolled back)
+INSERT INTO spare_part (part_code, part_name, unit_cost_rwf) VALUES ('TEST-REAL', 'Real clock test', 100)
+            *
+ERROR at line 1:
+ORA-20100: ACTION DENIED: Insert on SPARE_PART is not allowed today - WEEKDAY (Friday). Changes are only allowed on weekends that are not public holidays.
+ORA-06512: at "KEVIN_ADMIN.PKG_RESTRICTION", line 70
+ORA-06512: at "KEVIN_ADMIN.TRG_SPARE_PART_RESTRICT", line 3
+ORA-04088: error during execution of trigger 'KEVIN_ADMIN.TRG_SPARE_PART_RESTRICT'
+
+
+
+Rollback complete.
+
+
+===== 2. WEEKDAY (test clock Wednesday 09-Dec-2026): INSERT, UPDATE, DELETE all DENIED =====
+Test clock set to Wed 09-Dec-2026
+
+PL/SQL procedure successfully completed.
+
+INSERT INTO spare_part (part_code, part_name, unit_cost_rwf) VALUES ('TEST-WED', 'Weekday test', 100)
+            *
+ERROR at line 1:
+ORA-20100: ACTION DENIED: Insert on SPARE_PART is not allowed today - WEEKDAY (Wednesday). Changes are only allowed on weekends that are not public holidays.
+ORA-06512: at "KEVIN_ADMIN.PKG_RESTRICTION", line 70
+ORA-06512: at "KEVIN_ADMIN.TRG_SPARE_PART_RESTRICT", line 3
+ORA-04088: error during execution of trigger 'KEVIN_ADMIN.TRG_SPARE_PART_RESTRICT'
+
+
+UPDATE water_point SET population_served = population_served WHERE wp_id = 1
+       *
+ERROR at line 1:
+ORA-20100: ACTION DENIED: Update on WATER_POINT is not allowed today - WEEKDAY (Wednesday). Changes are only allowed on weekends that are not public holidays.
+ORA-06512: at "KEVIN_ADMIN.PKG_RESTRICTION", line 70
+ORA-06512: at "KEVIN_ADMIN.TRG_WATER_POINT_RESTRICT", line 3
+ORA-04088: error during execution of trigger 'KEVIN_ADMIN.TRG_WATER_POINT_RESTRICT'
+
+
+DELETE FROM maint_ticket WHERE ticket_ref = 'WP-2026-000001'
+            *
+ERROR at line 1:
+ORA-20100: ACTION DENIED: Delete on MAINT_TICKET is not allowed today - WEEKDAY (Wednesday). Changes are only allowed on weekends that are not public holidays.
+ORA-06512: at "KEVIN_ADMIN.PKG_RESTRICTION", line 70
+ORA-06512: at "KEVIN_ADMIN.TRG_MAINT_TICKET_COMPOUND", line 13
+ORA-04088: error during execution of trigger 'KEVIN_ADMIN.TRG_MAINT_TICKET_COMPOUND'
+
+
+-- also through the PL/SQL API (an officer registering a fault on a weekday):
+DECLARE
+*
+ERROR at line 1:
+ORA-20100: ACTION DENIED: Update on WATER_POINT is not allowed today - WEEKDAY (Wednesday). Changes are only allowed on weekends that are not public holidays.
+ORA-06512: at "KEVIN_ADMIN.PKG_WATERPOINT_MAINT", line 126
+ORA-06512: at "KEVIN_ADMIN.PKG_RESTRICTION", line 70
+ORA-06512: at "KEVIN_ADMIN.TRG_WATER_POINT_RESTRICT", line 3
+ORA-04088: error during execution of trigger 'KEVIN_ADMIN.TRG_WATER_POINT_RESTRICT'
+ORA-06512: at "KEVIN_ADMIN.PKG_WATERPOINT_MAINT", line 106
+ORA-06512: at line 4
+
+
+
+===== 3. WEEKEND (test clock Saturday 12-Dec-2026): INSERT ALLOWED =====
+Test clock set to Sat 12-Dec-2026
+
+PL/SQL procedure successfully completed.
+
+
+1 row created.
+
+
+PART_CODE	PART_NAME
+--------------- --------------------------------------------------------------------------------
+TEST-SAT	Weekend test
+
+1 row selected.
+
+
+1 row updated.
+
+
+1 row deleted.
+
+-- the full process works on a weekend (then rolled back):
+Weekend: NEW_TICKET WP-2026-010003 assigned to TEC-RULDO-06
+
+PL/SQL procedure successfully completed.
+
+
+Rollback complete.
+
+
+===== 4. PUBLIC HOLIDAY on a weekend (test clock Saturday 26-Dec-2026, Boxing Day): DENIED =====
+Test clock set to Sat 26-Dec-2026
+
+PL/SQL procedure successfully completed.
+
+INSERT INTO spare_part (part_code, part_name, unit_cost_rwf) VALUES ('TEST-HOL', 'Holiday test', 100)
+            *
+ERROR at line 1:
+ORA-20100: ACTION DENIED: Insert on SPARE_PART is not allowed today - PUBLIC HOLIDAY: Boxing Day. Changes are only allowed on weekends that are not public holidays.
+ORA-06512: at "KEVIN_ADMIN.PKG_RESTRICTION", line 70
+ORA-06512: at "KEVIN_ADMIN.TRG_SPARE_PART_RESTRICT", line 3
+ORA-04088: error during execution of trigger 'KEVIN_ADMIN.TRG_SPARE_PART_RESTRICT'
+
+
+
+===== 5. Compound trigger: technician workload limit (weekend clock) =====
+Test clock set to Sat 12-Dec-2026
+
+PL/SQL procedure successfully completed.
+
+Give one technician 30 open tickets in ONE statement -> rejected in AFTER STATEMENT (ORA-20102)
+UPDATE maint_ticket SET technician_id = (SELECT MIN(technician_id) FROM technician), status = 'ASSIGNED'
+       *
+ERROR at line 1:
+ORA-20102: Technician TEC-BUGRA-01 would have 30 open jobs (limit 8). Assign someone else.
+ORA-06512: at "KEVIN_ADMIN.TRG_MAINT_TICKET_COMPOUND", line 39
+ORA-04088: error during execution of trigger 'KEVIN_ADMIN.TRG_MAINT_TICKET_COMPOUND'
+
+
+
+Rollback complete.
+
+
+PL/SQL procedure successfully completed.
+
+
+===== 6. Audit log: every attempt above, ALLOWED or DENIED, with the user =====
+
+  AUDIT_ID DB_USER	AT		    RULE_DAY			 TABLE_NAME	OPERAT RESULT					      ROW_COUNT
+---------- ------------ ------------------- ---------------------------- -------------- ------ --------------------------------------------- ----------
+REASON
+--------------------------------------------------------------
+	16 KEVIN_ADMIN	2026-12-11 17:03:49 Fri 11-Dec			 SPARE_PART	INSERT DENIED
+WEEKDAY (Friday)
+
+	17 KEVIN_ADMIN	2026-12-11 17:03:49 Wed 09-Dec			 SPARE_PART	INSERT DENIED
+WEEKDAY (Wednesday) [test clock 2026-12-09]
+
+	18 KEVIN_ADMIN	2026-12-11 17:03:49 Wed 09-Dec			 WATER_POINT	UPDATE DENIED
+WEEKDAY (Wednesday) [test clock 2026-12-09]
+
+	19 KEVIN_ADMIN	2026-12-11 17:03:49 Wed 09-Dec			 MAINT_TICKET	DELETE DENIED
+WEEKDAY (Wednesday) [test clock 2026-12-09]
+
+	20 KEVIN_ADMIN	2026-12-11 17:03:49 Wed 09-Dec			 WATER_POINT	UPDATE DENIED
+WEEKDAY (Wednesday) [test clock 2026-12-09]
+
+	21 KEVIN_ADMIN	2026-12-11 17:03:49 Sat 12-Dec			 SPARE_PART	INSERT ALLOWED
+Weekend, not a holiday [test clock 2026-12-12]
+
+	22 KEVIN_ADMIN	2026-12-11 17:03:49 Sat 12-Dec			 SPARE_PART	UPDATE ALLOWED
+Weekend, not a holiday [test clock 2026-12-12]
+
+	23 KEVIN_ADMIN	2026-12-11 17:03:49 Sat 12-Dec			 SPARE_PART	DELETE ALLOWED
+Weekend, not a holiday [test clock 2026-12-12]
+
+	24 KEVIN_ADMIN	2026-12-11 17:03:49 Sat 12-Dec			 WATER_POINT	UPDATE ALLOWED
+Weekend, not a holiday [test clock 2026-12-12]
+
+	25 KEVIN_ADMIN	2026-12-11 17:03:49 Sat 12-Dec			 MAINT_TICKET	INSERT ALLOWED						      1
+Weekend, not a holiday [test clock 2026-12-12]
+
+	26 KEVIN_ADMIN	2026-12-11 17:03:49 Sat 12-Dec			 FAULT_REPORT	INSERT ALLOWED
+Weekend, not a holiday [test clock 2026-12-12]
+
+	27 KEVIN_ADMIN	2026-12-11 17:03:49 Sat 12-Dec			 MAINT_TICKET	UPDATE ALLOWED						      1
+Weekend, not a holiday [test clock 2026-12-12]
+
+	28 KEVIN_ADMIN	2026-12-11 17:03:49 Sat 26-Dec			 SPARE_PART	INSERT DENIED
+PUBLIC HOLIDAY: Boxing Day [test clock 2026-12-26]
+
+	29 KEVIN_ADMIN	2026-12-11 17:03:49 Sat 12-Dec			 MAINT_TICKET	UPDATE ALLOWED
+Weekend, not a holiday [test clock 2026-12-12]
+
+
+14 rows selected.
+
+Denied attempts are still in the log although their changes were rolled back:
+
+RESULT						ATTEMPTS
+--------------------------------------------- ----------
+DENIED						       6
+ALLOWED 					       8
+
+2 rows selected.
+

@@ -1,0 +1,445 @@
+﻿===================== A. ACCESS CONTROL =====================
+--- A1. wp_intruder (CREATE SESSION only) tries to read and to run the API
+
+PDB
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+USER
+--------------------------------------------------------------------------------------------------------------------------------
+TUE_29005_KEVIN_WATERPOINT_DB
+WP_INTRUDER
+
+
+1 row selected.
+
+SELECT COUNT(*) FROM kevin_admin.water_point
+                                 *
+ERROR at line 1:
+ORA-00942: table or view "KEVIN_ADMIN"."WATER_POINT" does not exist
+Help: https://docs.oracle.com/error-help/db/ora-00942/
+
+
+SELECT COUNT(*) FROM kevin_admin.vw_open_tickets
+                                 *
+ERROR at line 1:
+ORA-00942: table or view "KEVIN_ADMIN"."VW_OPEN_TICKETS" does not exist
+Help: https://docs.oracle.com/error-help/db/ora-00942/
+
+
+BEGIN kevin_admin.prc_restock_part('TAP-BIB-15', 1, :x, :y); END;
+
+      *
+ERROR at line 1:
+ORA-06550: line 1, column 7:
+PLS-00201: identifier 'KEVIN_ADMIN.PRC_RESTOCK_PART' must be declared
+ORA-06550: line 1, column 7:
+PL/SQL: Statement ignored
+Help: https://docs.oracle.com/error-help/db/ora-06550/
+
+
+DELETE FROM kevin_admin.audit_log
+                        *
+ERROR at line 1:
+ORA-00942: table or view "KEVIN_ADMIN"."AUDIT_LOG" does not exist
+Help: https://docs.oracle.com/error-help/db/ora-00942/
+
+
+--- A2. wp_viewer can read views but cannot change anything
+
+DISTRICT				 TOTAL_POINTS FUNCTIONALITY_PCT
+---------------------------------------- ------------ -----------------
+Gicumbi 					 2266		   89.9
+Rulindo 					 2378		   79.4
+
+2 rows selected.
+
+UPDATE kevin_admin.water_point SET current_status = 'FUNCTIONAL' WHERE wp_id = 1
+                   *
+ERROR at line 1:
+ORA-00942: table or view "KEVIN_ADMIN"."WATER_POINT" does not exist
+Help: https://docs.oracle.com/error-help/db/ora-00942/
+
+
+SELECT COUNT(*) FROM kevin_admin.audit_log
+                                 *
+ERROR at line 1:
+ORA-00942: table or view "KEVIN_ADMIN"."AUDIT_LOG" does not exist
+Help: https://docs.oracle.com/error-help/db/ora-00942/
+
+
+--- A3. wp_officer: no direct table DML, no test clock; API call on a weekday is denied and logged as WP_OFFICER
+INSERT INTO kevin_admin.maint_ticket (ticket_ref, wp_id, fault_category, sla_due_at) VALUES ('X', 1, 'LEAK', SYSDATE + 7)
+                        *
+ERROR at line 1:
+ORA-00942: table or view "KEVIN_ADMIN"."MAINT_TICKET" does not exist
+Help: https://docs.oracle.com/error-help/db/ora-00942/
+
+
+BEGIN kevin_admin.pkg_restriction.set_test_date(DATE '2026-12-12'); END;
+
+      *
+ERROR at line 1:
+ORA-06550: line 1, column 7:
+PLS-00201: identifier 'KEVIN_ADMIN.PKG_RESTRICTION' must be declared
+ORA-06550: line 1, column 7:
+PL/SQL: Statement ignored
+Help: https://docs.oracle.com/error-help/db/ora-06550/
+
+
+DECLARE
+*
+ERROR at line 1:
+ORA-20100: ACTION DENIED: Update on WATER_POINT is not allowed today - WEEKDAY (Friday). Changes are only allowed on weekends that are not public holidays.
+ORA-06512: at "KEVIN_ADMIN.PKG_WATERPOINT_MAINT", line 126
+ORA-06512: at "KEVIN_ADMIN.PKG_RESTRICTION", line 70
+ORA-06512: at "KEVIN_ADMIN.TRG_WATER_POINT_RESTRICT", line 3
+ORA-04088: error during execution of trigger 'KEVIN_ADMIN.TRG_WATER_POINT_RESTRICT'
+ORA-06512: at "KEVIN_ADMIN.PKG_WATERPOINT_MAINT", line 106
+ORA-06512: at line 4
+
+
+--- A4. wp_auditor sees the attempts with the user who made them
+
+  AUDIT_ID DB_USER	AT		    TABLE_NAME	   OPERAT RESULT  REASON
+---------- ------------ ------------------- -------------- ------ ------- ------------------------------------------------------------
+	30 WP_OFFICER	2026-12-11 17:03:49 WATER_POINT    UPDATE DENIED  WEEKDAY (Friday)
+	29 KEVIN_ADMIN	2026-12-11 17:03:49 MAINT_TICKET   UPDATE ALLOWED Weekend, not a holiday [test clock 2026-12-12]
+	28 KEVIN_ADMIN	2026-12-11 17:03:49 SPARE_PART	   INSERT DENIED  PUBLIC HOLIDAY: Boxing Day [test clock 2026-12-26]
+
+3 rows selected.
+
+===================== B. SQL INJECTION =====================
+--- B1. A deliberately UNSAFE function (string concatenation) - created only for this test
+
+Function created.
+
+
+INPUT					     POINTS
+---------------------------------------- ----------
+Rulindo 				       2378
+
+1 row selected.
+
+Injection: the input closes the quote and adds OR '1'='1 -> counts EVERY district (data leak)
+
+INPUT					     POINTS
+---------------------------------------- ----------
+x' OR '1'='1				       6114
+
+1 row selected.
+
+
+Function dropped.
+
+--- B2. The same attacks against the REAL code (bind variables + whitelist) FAIL
+Normal search: Rulindo, non-functional, code contains 6GCF7W, sorted by population
+
+PL/SQL procedure successfully completed.
+
+
+WPDX_CODE	     DISTRICT				      SECTOR							   TECHNOLOGY					      POPULATION_SERVED
+-------------------- ---------------------------------------- ------------------------------------------------------------ -------------------------------------------------- -----------------
+CURRENT_STATUS	LAST_STAT
+--------------- ---------
+6GCF7W4C+Q6Q	     Rulindo				      Bushoki															    104
+NON_FUNCTIONAL	19-FEB-16
+
+
+WPDX_CODE	     DISTRICT				      SECTOR							   TECHNOLOGY					      POPULATION_SERVED
+-------------------- ---------------------------------------- ------------------------------------------------------------ -------------------------------------------------- -----------------
+CURRENT_STATUS	LAST_STAT
+--------------- ---------
+6GCF7W7C+MJ7	     Rulindo				      Bushoki							   Hand Pump - Vergnet						    108
+NON_FUNCTIONAL	11-MAR-16
+
+
+WPDX_CODE	     DISTRICT				      SECTOR							   TECHNOLOGY					      POPULATION_SERVED
+-------------------- ---------------------------------------- ------------------------------------------------------------ -------------------------------------------------- -----------------
+CURRENT_STATUS	LAST_STAT
+--------------- ---------
+6GCF7W49+MFH	     Rulindo				      Bushoki															    112
+NON_FUNCTIONAL	19-FEB-16
+
+
+WPDX_CODE	     DISTRICT				      SECTOR							   TECHNOLOGY					      POPULATION_SERVED
+-------------------- ---------------------------------------- ------------------------------------------------------------ -------------------------------------------------- -----------------
+CURRENT_STATUS	LAST_STAT
+--------------- ---------
+6GCF7W7C+H8M	     Rulindo				      Bushoki															    116
+NON_FUNCTIONAL	11-MAR-16
+
+
+WPDX_CODE	     DISTRICT				      SECTOR							   TECHNOLOGY					      POPULATION_SERVED
+-------------------- ---------------------------------------- ------------------------------------------------------------ -------------------------------------------------- -----------------
+CURRENT_STATUS	LAST_STAT
+--------------- ---------
+6GCF7W7C+XFX	     Rulindo				      Bushoki															    121
+NON_FUNCTIONAL	01-JUN-13
+
+
+WPDX_CODE	     DISTRICT				      SECTOR							   TECHNOLOGY					      POPULATION_SERVED
+-------------------- ---------------------------------------- ------------------------------------------------------------ -------------------------------------------------- -----------------
+CURRENT_STATUS	LAST_STAT
+--------------- ---------
+6GCF7W2H+34F	     Rulindo				      Mbogo															    125
+NON_FUNCTIONAL	13-JUL-15
+
+
+WPDX_CODE	     DISTRICT				      SECTOR							   TECHNOLOGY					      POPULATION_SERVED
+-------------------- ---------------------------------------- ------------------------------------------------------------ -------------------------------------------------- -----------------
+CURRENT_STATUS	LAST_STAT
+--------------- ---------
+6GCF7W9X+W43	     Rulindo				      Tumba															    131
+NON_FUNCTIONAL	29-FEB-16
+
+
+WPDX_CODE	     DISTRICT				      SECTOR							   TECHNOLOGY					      POPULATION_SERVED
+-------------------- ---------------------------------------- ------------------------------------------------------------ -------------------------------------------------- -----------------
+CURRENT_STATUS	LAST_STAT
+--------------- ---------
+6GCF7W89+CFP	     Rulindo				      Bushoki							   Hand Pump							    140
+NON_FUNCTIONAL	06-MAY-18
+
+
+WPDX_CODE	     DISTRICT				      SECTOR							   TECHNOLOGY					      POPULATION_SERVED
+-------------------- ---------------------------------------- ------------------------------------------------------------ -------------------------------------------------- -----------------
+CURRENT_STATUS	LAST_STAT
+--------------- ---------
+6GCF7W99+6C2	     Rulindo				      Bushoki															    146
+NON_FUNCTIONAL	14-JUL-15
+
+
+WPDX_CODE	     DISTRICT				      SECTOR							   TECHNOLOGY					      POPULATION_SERVED
+-------------------- ---------------------------------------- ------------------------------------------------------------ -------------------------------------------------- -----------------
+CURRENT_STATUS	LAST_STAT
+--------------- ---------
+6GCF7W99+3CP	     Rulindo				      Bushoki															    146
+NON_FUNCTIONAL	11-MAR-16
+
+
+WPDX_CODE	     DISTRICT				      SECTOR							   TECHNOLOGY					      POPULATION_SERVED
+-------------------- ---------------------------------------- ------------------------------------------------------------ -------------------------------------------------- -----------------
+CURRENT_STATUS	LAST_STAT
+--------------- ---------
+6GCF7WR7+CQ2	     Rulindo				      Bushoki															    148
+NON_FUNCTIONAL	13-JUL-15
+
+
+WPDX_CODE	     DISTRICT				      SECTOR							   TECHNOLOGY					      POPULATION_SERVED
+-------------------- ---------------------------------------- ------------------------------------------------------------ -------------------------------------------------- -----------------
+CURRENT_STATUS	LAST_STAT
+--------------- ---------
+6GCF7W7Q+49C	     Rulindo				      Mbogo															    149
+NON_FUNCTIONAL	13-JUL-15
+
+
+WPDX_CODE	     DISTRICT				      SECTOR							   TECHNOLOGY					      POPULATION_SERVED
+-------------------- ---------------------------------------- ------------------------------------------------------------ -------------------------------------------------- -----------------
+CURRENT_STATUS	LAST_STAT
+--------------- ---------
+6GCF7W7R+V4X	     Rulindo				      Mbogo															    151
+NON_FUNCTIONAL	13-JUL-15
+
+
+WPDX_CODE	     DISTRICT				      SECTOR							   TECHNOLOGY					      POPULATION_SERVED
+-------------------- ---------------------------------------- ------------------------------------------------------------ -------------------------------------------------- -----------------
+CURRENT_STATUS	LAST_STAT
+--------------- ---------
+6GCF7W99+V67	     Rulindo				      Bushoki															    157
+NON_FUNCTIONAL	14-JUL-15
+
+
+WPDX_CODE	     DISTRICT				      SECTOR							   TECHNOLOGY					      POPULATION_SERVED
+-------------------- ---------------------------------------- ------------------------------------------------------------ -------------------------------------------------- -----------------
+CURRENT_STATUS	LAST_STAT
+--------------- ---------
+6GCF7W9G+X9G	     Rulindo				      Mbogo															    162
+NON_FUNCTIONAL	13-JUL-15
+
+
+WPDX_CODE	     DISTRICT				      SECTOR							   TECHNOLOGY					      POPULATION_SERVED
+-------------------- ---------------------------------------- ------------------------------------------------------------ -------------------------------------------------- -----------------
+CURRENT_STATUS	LAST_STAT
+--------------- ---------
+6GCF7W6Q+FQM	     Rulindo				      Mbogo							   Hand Pump							    168
+NON_FUNCTIONAL	06-MAY-18
+
+
+WPDX_CODE	     DISTRICT				      SECTOR							   TECHNOLOGY					      POPULATION_SERVED
+-------------------- ---------------------------------------- ------------------------------------------------------------ -------------------------------------------------- -----------------
+CURRENT_STATUS	LAST_STAT
+--------------- ---------
+6GCF7W7R+JVR	     Rulindo				      Tumba															    168
+NON_FUNCTIONAL	29-FEB-16
+
+
+WPDX_CODE	     DISTRICT				      SECTOR							   TECHNOLOGY					      POPULATION_SERVED
+-------------------- ---------------------------------------- ------------------------------------------------------------ -------------------------------------------------- -----------------
+CURRENT_STATUS	LAST_STAT
+--------------- ---------
+6GCF7WFG+G98	     Rulindo				      Bushoki															    227
+NON_FUNCTIONAL	19-FEB-16
+
+
+WPDX_CODE	     DISTRICT				      SECTOR							   TECHNOLOGY					      POPULATION_SERVED
+-------------------- ---------------------------------------- ------------------------------------------------------------ -------------------------------------------------- -----------------
+CURRENT_STATUS	LAST_STAT
+--------------- ---------
+6GCF7WHC+FJ7	     Rulindo				      Bushoki							   Public Tapstand						    231
+NON_FUNCTIONAL	03-JUN-21
+
+
+WPDX_CODE	     DISTRICT				      SECTOR							   TECHNOLOGY					      POPULATION_SERVED
+-------------------- ---------------------------------------- ------------------------------------------------------------ -------------------------------------------------- -----------------
+CURRENT_STATUS	LAST_STAT
+--------------- ---------
+6GCF7WJM+JM6	     Rulindo				      Tumba															    266
+NON_FUNCTIONAL	01-JUN-13
+
+
+WPDX_CODE	     DISTRICT				      SECTOR							   TECHNOLOGY					      POPULATION_SERVED
+-------------------- ---------------------------------------- ------------------------------------------------------------ -------------------------------------------------- -----------------
+CURRENT_STATUS	LAST_STAT
+--------------- ---------
+6GCF7W65+588	     Rulindo				      Bushoki															    518
+NON_FUNCTIONAL	19-FEB-16
+
+
+WPDX_CODE	     DISTRICT				      SECTOR							   TECHNOLOGY					      POPULATION_SERVED
+-------------------- ---------------------------------------- ------------------------------------------------------------ -------------------------------------------------- -----------------
+CURRENT_STATUS	LAST_STAT
+--------------- ---------
+6GCF7W99+XM7	     Rulindo				      Bushoki							   Public Tapstand
+NON_FUNCTIONAL	11-MAR-16
+
+
+WPDX_CODE	     DISTRICT				      SECTOR							   TECHNOLOGY					      POPULATION_SERVED
+-------------------- ---------------------------------------- ------------------------------------------------------------ -------------------------------------------------- -----------------
+CURRENT_STATUS	LAST_STAT
+--------------- ---------
+6GCF7WVQ+JP6	     Rulindo				      Tumba							   Public Tapstand
+NON_FUNCTIONAL	19-FEB-16
+
+
+WPDX_CODE	     DISTRICT				      SECTOR							   TECHNOLOGY					      POPULATION_SERVED
+-------------------- ---------------------------------------- ------------------------------------------------------------ -------------------------------------------------- -----------------
+CURRENT_STATUS	LAST_STAT
+--------------- ---------
+6GCF7W3F+9G6	     Rulindo				      Mbogo							   Public Tapstand
+NON_FUNCTIONAL	06-MAR-19
+
+
+WPDX_CODE	     DISTRICT				      SECTOR							   TECHNOLOGY					      POPULATION_SERVED
+-------------------- ---------------------------------------- ------------------------------------------------------------ -------------------------------------------------- -----------------
+CURRENT_STATUS	LAST_STAT
+--------------- ---------
+6GCF7W3J+QXP	     Rulindo				      Mbogo							   Public Tapstand
+NON_FUNCTIONAL	28-MAR-18
+
+
+WPDX_CODE	     DISTRICT				      SECTOR							   TECHNOLOGY					      POPULATION_SERVED
+-------------------- ---------------------------------------- ------------------------------------------------------------ -------------------------------------------------- -----------------
+CURRENT_STATUS	LAST_STAT
+--------------- ---------
+6GCF7W5M+XX5	     Rulindo				      Mbogo							   Public Tapstand
+NON_FUNCTIONAL	11-MAR-20
+
+
+WPDX_CODE	     DISTRICT				      SECTOR							   TECHNOLOGY					      POPULATION_SERVED
+-------------------- ---------------------------------------- ------------------------------------------------------------ -------------------------------------------------- -----------------
+CURRENT_STATUS	LAST_STAT
+--------------- ---------
+6GCF7W76+2WQ	     Rulindo				      Bushoki							   Public Tapstand
+NON_FUNCTIONAL	09-MAY-21
+
+
+WPDX_CODE	     DISTRICT				      SECTOR							   TECHNOLOGY					      POPULATION_SERVED
+-------------------- ---------------------------------------- ------------------------------------------------------------ -------------------------------------------------- -----------------
+CURRENT_STATUS	LAST_STAT
+--------------- ---------
+6GCF7WCJ+5VF	     Rulindo				      Mbogo							   Public Tapstand
+NON_FUNCTIONAL	08-MAY-21
+
+
+WPDX_CODE	     DISTRICT				      SECTOR							   TECHNOLOGY					      POPULATION_SERVED
+-------------------- ---------------------------------------- ------------------------------------------------------------ -------------------------------------------------- -----------------
+CURRENT_STATUS	LAST_STAT
+--------------- ---------
+6GCF7WGJ+425	     Rulindo				      Mbogo							   Public Tapstand
+NON_FUNCTIONAL	09-MAY-21
+
+
+WPDX_CODE	     DISTRICT				      SECTOR							   TECHNOLOGY					      POPULATION_SERVED
+-------------------- ---------------------------------------- ------------------------------------------------------------ -------------------------------------------------- -----------------
+CURRENT_STATUS	LAST_STAT
+--------------- ---------
+6GCF7WQC+PF5	     Rulindo				      Bushoki							   Public Tapstand
+NON_FUNCTIONAL	12-MAR-20
+
+
+WPDX_CODE	     DISTRICT				      SECTOR							   TECHNOLOGY					      POPULATION_SERVED
+-------------------- ---------------------------------------- ------------------------------------------------------------ -------------------------------------------------- -----------------
+CURRENT_STATUS	LAST_STAT
+--------------- ---------
+6GCF7WJ2+W26	     Rulindo				      Bushoki							   Public Tapstand
+NON_FUNCTIONAL	13-MAR-18
+
+
+WPDX_CODE	     DISTRICT				      SECTOR							   TECHNOLOGY					      POPULATION_SERVED
+-------------------- ---------------------------------------- ------------------------------------------------------------ -------------------------------------------------- -----------------
+CURRENT_STATUS	LAST_STAT
+--------------- ---------
+6GCF7W5R+9WW	     Rulindo				      Mbogo							   Public Tapstand
+NON_FUNCTIONAL	28-MAR-18
+
+
+WPDX_CODE	     DISTRICT				      SECTOR							   TECHNOLOGY					      POPULATION_SERVED
+-------------------- ---------------------------------------- ------------------------------------------------------------ -------------------------------------------------- -----------------
+CURRENT_STATUS	LAST_STAT
+--------------- ---------
+6GCF7W49+VP6	     Rulindo				      Bushoki							   Public Tapstand
+NON_FUNCTIONAL	28-MAR-18
+
+
+33 rows selected.
+
+Injection in a VALUE: treated as a district literally named "x' OR '1'='1" -> 0 rows
+
+PL/SQL procedure successfully completed.
+
+
+no rows selected
+
+Injection in the SORT (cannot be a bind) -> refused by the whitelist (ORA-20003)
+BEGIN prc_search_water_points(NULL, NULL, NULL, 'wpdx_code; DROP TABLE audit_log', :rc); END;
+
+*
+ERROR at line 1:
+ORA-20003: Sort must be CODE, DISTRICT, POPULATION or STATUS_DATE.
+ORA-06512: at "KEVIN_ADMIN.PRC_SEARCH_WATER_POINTS", line 22
+ORA-06512: at line 1
+
+
+LIKE wildcard injection: "%" typed by the user is escaped -> 0 rows, not all rows
+
+PL/SQL procedure successfully completed.
+
+
+no rows selected
+
+Injection through the USSD code field: rejected by the format check (ORA-20001)
+DECLARE
+*
+ERROR at line 1:
+ORA-20001: Water point code "6GCF8VMP+G67' OR 1=1 --" was not found. Check the code painted on the tap stand.
+ORA-06512: at "KEVIN_ADMIN.PKG_WATERPOINT_MAINT", line 126
+ORA-06512: at "KEVIN_ADMIN.PKG_WATERPOINT_MAINT", line 66
+ORA-06512: at line 4
+
+
+
+AUDIT_ROWS_STILL_THERE
+----------------------
+		    30
+
+1 row selected.
+

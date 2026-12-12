@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<!-- Kevin Bizimana | 29005 | group tue | tue_29005_kevin_waterpoint_db | docs/phase6_report_body.html
+     Template for docs/build_phase6_report.py: {{name}} is replaced by an evidence image. -->
+<html lang="en"><head><meta charset="utf-8"><title>Phase VI report: Kevin Bizimana 29005</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm; }
+  body { font: 10.5pt/1.45 "Segoe UI", system-ui, sans-serif; color: #191919; }
+  h1 { font-size: 20pt; margin: 0 0 4px; } h2 { font-size: 13.5pt; margin: 22px 0 6px; border-bottom: 1px solid #ddd; padding-bottom: 3px; break-after: avoid; }
+  h3 { font-size: 11pt; margin: 14px 0 4px; }
+  .meta { color: #555; margin-bottom: 14px; } .meta b { color: #191919; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 10px; font-size: 9.5pt; break-inside: avoid; }
+  th, td { border: 1px solid #ccc; padding: 4px 6px; text-align: left; vertical-align: top; } th { background: #f3f3f3; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  code { font: 9pt Consolas, monospace; background: #f4f4f4; padding: 0 3px; }
+  pre { font: 8.8pt Consolas, monospace; background: #f6f6f6; padding: 8px; border-left: 3px solid #257de0; white-space: pre-wrap; break-inside: avoid; }
+  img { max-width: 100%; border: 1px solid #bbb; margin: 6px 0 2px; break-inside: avoid; display: block; }
+  .cap { font-size: 8.5pt; color: #666; margin-bottom: 10px; }
+  .box { background: #f3f8fe; border: 1px solid #cce3fd; padding: 8px 10px; break-inside: avoid; }
+</style></head><body>
+
+<h1>Phase VI: Advanced Programming and Auditing</h1>
+<div class="meta"><b>Kevin Bizimana</b> · Student ID <b>29005</b> · Group <b>tue</b> · INSY 8311 · PDB <code>tue_29005_kevin_waterpoint_db</code><br>
+Project: Rwanda Community Water Point Functionality and Maintenance Tracking System</div>
+
+<div class="box"><b>Rule implemented.</b> Nobody may INSERT, UPDATE or DELETE on a weekday (Monday–Friday) or on a public holiday of the upcoming month.
+Holidays are stored in <code>HOLIDAYS</code>; every attempt, allowed or denied, is stored in <code>AUDIT_LOG</code>.<br>
+<b>Scripts:</b> <code>plsql/triggers/01–07</code> · tests <code>tests/phase6_01_rule_tests.sql</code>, <code>tests/phase6_02_access_and_injection_tests.sql</code> ·
+trace <code>trace/trace_transactions.sql</code>, <code>trace/tkprof_*.txt</code> · queries <code>queries/audit_log_queries.sql</code>.<br>
+<b>Evidence:</b> the images are rendered from the captured SQL*Plus output files named on each image (<code>screenshots/output_*.txt</code>), produced by running the scripts on Friday 11 Dec 2026.</div>
+
+<h2>What was built</h2>
+<table>
+<tr><th>Object</th><th>Kind</th><th>Role</th></tr>
+<tr><td><code>holidays</code>, <code>audit_log</code></td><td>tables</td><td>30 Rwandan public holidays 2026–2027 (Eid marked estimated); audit with db user, OS user, host, IP, module, time, rule date, table, operation, result, reason, row count</td></tr>
+<tr><td><code>fn_check_restriction(p_date, p_today)</code></td><td>function</td><td>returns NULL if allowed, otherwise the reason (<code>WEEKDAY (Friday)</code>, <code>PUBLIC HOLIDAY: Christmas Day</code>)</td></tr>
+<tr><td><code>pkg_restriction</code></td><td>package</td><td><code>check_dml</code> (called by every trigger), private autonomous <code>write_audit</code>, audited test clock <code>set_test_date</code> / <code>clear_test_date</code> (admin only)</td></tr>
+<tr><td><code>trg_&lt;table&gt;_restrict</code> × 8</td><td>simple BEFORE statement triggers</td><td>on water_point, inspection, technician, fault_report, repair_activity, spare_part, part_usage, escalation</td></tr>
+<tr><td><code>trg_maint_ticket_compound</code></td><td>compound trigger</td><td>day rule + technician workload limit + row count in the audit</td></tr>
+<tr><td><code>prc_search_water_points</code></td><td>procedure</td><td>dynamic search made injection-safe (binds, whitelist, DBMS_ASSERT, escaped LIKE)</td></tr>
+<tr><td>roles + users</td><td>security</td><td><code>wp_viewer_role</code>, <code>wp_officer_role</code>, <code>wp_app_role</code>, <code>wp_auditor_role</code>; users wp_viewer, wp_officer, wp_app, wp_auditor, wp_intruder</td></tr>
+</table>
+
+<h2>1. Holidays: which holidays belong to "the upcoming month", and what happens at month or year end?</h2>
+<p>"Upcoming month" is a <b>rolling window that starts today</b>: <code>[TRUNC(today), ADD_MONTHS(TRUNC(today), 1))</code>. A date is a restricted holiday only if it is in <code>HOLIDAYS</code> <i>and</i> inside that window:</p>
+<pre>SELECT holiday_name INTO v_holiday FROM holidays
+WHERE  holiday_date = TRUNC(p_date)
+  AND  holiday_date &gt;= v_ref                      -- v_ref = TRUNC(today)
+  AND  holiday_date &lt;  ADD_MONTHS(v_ref, 1);</pre>
+<p>Because it compares <b>DATE values, not month numbers</b>, there is no special case at the end of a month or a year. On 15 Dec 2026 the window runs to 15 Jan 2027, so 1–2 January 2027 are inside it, although they are in another month and another year. <code>ADD_MONTHS</code> also handles short months: from 31 Jan the window ends on 28 Feb (the last day), so 1 Feb (Heroes' Day) is included. A month-number check such as <code>EXTRACT(MONTH …) = EXTRACT(MONTH FROM SYSDATE)+1</code> would break in December (12 + 1 = 13). The holiday check runs <b>before</b> the weekday check, so a holiday on a Saturday (Boxing Day 2026) is still denied. <code>holiday_date</code> has a CHECK that the time is 00:00, so the equality always matches.</p>
+<img src="../screenshots/phase6_01_unit_tests.png" alt="unit evidence">
+<div class="cap">Unit cases: month end (31 Jan → 1 Feb), year boundary (15 Dec → 2 Jan), a holiday outside the window (today 1 Dec → 2 Jan is allowed), holiday on a weekend.</div>
+
+<h2>2. Triggers: why a compound trigger, and what goes wrong with only simple triggers?</h2>
+<p>On <code>maint_ticket</code> I need three things in <b>one</b> statement: (a) check the day rule <i>once</i> before anything changes, (b) look at every row the statement assigns to a technician, and (c) after all rows are changed, check that no technician now has more open jobs than <code>max_open_jobs</code>, then write <b>one</b> audit row with the row count.</p>
+<p>With simple triggers only: a <b>row-level</b> trigger that counts open tickets for the technician would read <code>maint_ticket</code> while it is being changed → <b>ORA-04091 mutating table</b>. Doing the check in the row trigger would also run the day check and write an audit row <b>300 times</b> for a 300-row UPDATE. Splitting it into a BEFORE STATEMENT, a FOR EACH ROW and an AFTER STATEMENT trigger needs a package variable to pass the collected technician ids between them. That state stays in the session if a statement fails half-way, so the next statement would start with stale ids. A compound trigger keeps the collection <b>inside the trigger</b>: it is created fresh for each statement, the AFTER EACH ROW section only adds ids, and the AFTER STATEMENT section queries the (no longer mutating) table once.</p>
+<img src="../screenshots/phase6_05_compound_trigger.png" alt="compound evidence">
+<div class="cap">One UPDATE gives 30 tickets to one technician → refused in AFTER STATEMENT with a clear message (ORA-20102), and the whole statement is undone.</div>
+
+<h2>3. Auditing: a denied change is cancelled, so how is the attempt still saved?</h2>
+<p>The trigger raises ORA-20100, so Oracle rolls back the statement, and any normal INSERT into <code>audit_log</code> made in the same transaction would be rolled back with it. So <code>pkg_restriction.write_audit</code> is declared with <b><code>PRAGMA AUTONOMOUS_TRANSACTION</code></b>: it runs in its own transaction, inserts the audit row and <b>commits only that row</b>, then returns. The trigger then raises the error and the user's change is cancelled, but the audit row is already committed. The audit records <code>SESSION_USER</code> (who really logged in, e.g. WP_APP or WP_OFFICER), not the schema owner, plus OS user, host, IP and module. The test output shows <b>6 DENIED and 8 ALLOWED</b> rows for the test run, and a denied attempt from the Flask app is logged with <code>db_user = WP_APP</code>.</p>
+<img src="../screenshots/phase6_06_audit_log.png" alt="audit evidence">
+<div class="cap">Denied rows exist although their changes were rolled back. Allowed statements record the row count.</div>
+
+<h2>4. Performance: TKPROF comparison</h2>
+<p>Both transactions add 3% to the priority score of the same 300 CLOSED tickets under a Saturday test clock, then roll back. <b>T1</b> uses one set-based UPDATE with a bind variable. <b>T2</b> loops and runs 300 UPDATEs built as strings with the ticket id written in (<code>EXECUTE IMMEDIATE 'UPDATE … WHERE ticket_id = ' || id</code>), the way many beginners write it.</p>
+<table>
+<tr><th>Measure (from TKPROF)</th><th>T1 bulk + bind</th><th>T2 row-by-row literals</th></tr>
+<tr><td>SQL statements in trace (unique)</td><td class="n">16 (16)</td><td class="n">306 (305)</td></tr>
+<tr><td>Parse calls (recursive)</td><td class="n">23</td><td class="n">303</td></tr>
+<tr><td>Hard parses: misses in library cache during parse</td><td class="n">5</td><td class="n">179</td></tr>
+<tr><td>Execute calls (recursive)</td><td class="n">29</td><td class="n">303</td></tr>
+<tr><td>Fetch calls (recursive)</td><td class="n">29</td><td class="n">4</td></tr>
+<tr><td>CPU parse / execute (s)</td><td class="n">0.00 / 0.04</td><td class="n">0.66 / 0.46</td></tr>
+<tr><td>Total elapsed (non-recursive + recursive, s)</td><td class="n">≈ 0.06</td><td class="n">≈ 1.40</td></tr>
+<tr><td>Logical reads (query)</td><td class="n">118</td><td class="n">975</td></tr>
+<tr><td>Audit rows written by the statement trigger</td><td class="n">1</td><td class="n">300</td></tr>
+</table>
+<p><b>Reading.</b> The main T1 UPDATE is parsed once and executed once for all 300 rows (Execute 1, rows 300, 0.02 s). T2 sends 300 different SQL texts, so Oracle must parse each one. 179 of them were <b>hard parses</b> (the others were still in the shared pool from an earlier run), and parsing alone cost more CPU (0.66 s) than all of T1's work. T2 also fires the statement-level trigger 300 times, which means 300 day checks and 300 autonomous audit commits. Overall T2 is about <b>20 times slower</b> for the same result and fills the shared pool with single-use statements.</p>
+<p><b>What I would change / did change:</b> (1) never concatenate values into SQL. Use binds (<code>USING</code> in dynamic SQL), which also prevents injection (Q6). (2) Prefer one set-based statement or <code>FORALL</code>; <code>prc_escalate_overdue_tickets</code> already uses BULK COLLECT + FORALL. (3) Keep the restriction triggers <b>statement-level</b> so that bulk changes cost one check and one audit row. (4) The duplicate-report query is backed by the composite index <code>idx_fault_report_wp_reported</code> (Phase IV plan: cost 13 → 2).</p>
+<img src="../screenshots/phase6_09_tkprof_comparison.png" alt="tkprof evidence">
+
+<h2>5. Access control: who can do what, and how is it enforced?</h2>
+<table>
+<tr><th>Account</th><th>Role</th><th>Can</th><th>Cannot</th></tr>
+<tr><td>kevin_admin</td><td>schema owner / DBA</td><td>everything; the only user allowed to set the test clock</td><td>bypass the day rule (the triggers also apply to the owner)</td></tr>
+<tr><td>wp_officer</td><td>wp_officer_role</td><td>SELECT on views; EXECUTE on <code>pkg_waterpoint_maint</code>, <code>prc_search_water_points</code></td><td>direct INSERT/UPDATE/DELETE on any table; set the test clock (ORA-20101)</td></tr>
+<tr><td>wp_app</td><td>wp_app_role</td><td>same as officer: what the Flask / USSD app needs</td><td>touch tables directly; see the audit log</td></tr>
+<tr><td>wp_viewer</td><td>wp_viewer_role</td><td>SELECT on the reporting views</td><td>change anything (views are read-only to it)</td></tr>
+<tr><td>wp_auditor</td><td>wp_auditor_role</td><td>SELECT on <code>vw_audit_log</code> (read-only view)</td><td>read business tables; delete audit rows</td></tr>
+<tr><td>wp_intruder</td><td>CREATE SESSION only</td><td>log in</td><td>see anything: ORA-00942 / PLS-00201</td></tr>
+</table>
+<p>Enforcement: <b>least privilege through roles</b>, not grants to users; <b>no table-level DML grant to anyone</b> (checked by a query in <code>07_security_roles_users.sql</code>), so every change must go through the PL/SQL API, where validation, the triggers and the audit apply. The definer-rights package works on the tables on the user's behalf. Users' passwords are supplied at run time with <code>DEFINE</code> and are not stored in the repository.</p>
+<img src="../screenshots/phase6_07_access_control.png" alt="access evidence">
+
+<h2>6. SQL injection: where could it happen, how was it tested, how was it prevented?</h2>
+<p>Places where user text reaches SQL: the <b>water point search</b> (district, status, code filter and the sort column, typed in the web app), the <b>USSD/SMS code</b> field, and the parts list string in <code>record_repair</code>. The real risk is dynamic SQL, which only the search uses (the user chooses the filters and the sort).</p>
+<ul>
+<li><b>Values are always bind variables</b> (<code>OPEN rc FOR v_sql USING …</code>), so <code>x' OR '1'='1</code> is just a district name that does not exist → 0 rows. An <i>unsafe</i> demo function that concatenates the same input returns all 6,114 rows: the contrast is in the test.</li>
+<li><b>The sort column cannot be a bind</b>, so it goes through a <b>whitelist</b> (CODE, DISTRICT, POPULATION, STATUS_DATE mapped to fixed column names) → <code>1;DROP TABLE water_point</code> gives ORA-20003. <code>DBMS_ASSERT.SIMPLE_SQL_NAME</code> checks the mapped name as a second guard.</li>
+<li><b>LIKE wildcards</b> typed by the user (<code>%</code>, <code>_</code>) are escaped, so <code>%</code> does not return everything.</li>
+<li><b>USSD code</b>: validated by the Plus Code regular expression and an existence check before any SQL uses it → ORA-20001.</li>
+</ul>
+<img src="../screenshots/phase6_08_sql_injection.png" alt="inject evidence">
+
+<h2>7. Testing: how were weekend and holiday tested on a weekday?</h2>
+<p>The rule never reads <code>SYSDATE</code> directly. It reads <code>pkg_restriction.clock_date</code>, which returns SYSDATE unless a <b>test clock</b> is set in the session. <code>set_test_date</code> works only for KEVIN_ADMIN (others get ORA-20101). Every audit row made under a test clock is marked <code>[test clock 2026-12-12]</code>, so tests can never be mistaken for real activity. The test clock lives in package state, so it only affects that one session. The tests ran on Friday 11 Dec 2026:</p>
+<ul>
+<li><b>real clock</b> → Friday → INSERT denied (proves the real path);</li>
+<li><b>Wednesday 9 Dec</b> → INSERT, UPDATE and DELETE denied, also through the package API;</li>
+<li><b>Saturday 12 Dec</b> → INSERT, UPDATE, DELETE allowed, and the full report → assign process works (then rolled back);</li>
+<li><b>Saturday 26 Dec (Boxing Day)</b> → denied: holiday wins over weekend;</li>
+<li>the function itself is tested with a fixed <code>p_today</code> for month end and year end (Q1).</li>
+</ul>
+<img src="../screenshots/phase6_02_weekday_denied.png" alt="weekday evidence">
+<img src="../screenshots/phase6_03_weekend_allowed.png" alt="weekend evidence">
+<img src="../screenshots/phase6_04_holiday_denied.png" alt="holiday evidence">
+<p>The nightly <code>DBMS_SCHEDULER</code> job (Phase VII) is recognised through <code>SYS_CONTEXT('USERENV','BG_JOB_ID')</code> as a system process: it may run on any day, but it is <b>still audited</b>.</p>
+<img src="../screenshots/phase6_10_scheduler_job_audited.png" alt="job evidence">
+
+<h2>8. Feedback</h2>
+<p><b>What worked well.</b> Putting the whole rule in one package (<code>pkg_restriction.check_dml</code>) meant the eight simple triggers are three lines each, and a change to the rule is made in one place. The autonomous audit procedure worked on the first test, and seeing denied rows in the log after a rollback made the idea of an autonomous transaction concrete for me. The TKPROF comparison was the most convincing part: the numbers showed why binds and set-based SQL matter much better than a rule written in a slide.</p>
+<p><b>What was difficult.</b> Testing a date rule on the wrong day: changing the server clock would affect every user, so I designed a test clock so that it is safe (admin only, session only, audited). PL/SQL also refused to call package-private functions inside SQL (PLS-00231), so I had to assign them to variables first. In the trace script I first wrote <code>:v_days</code> inside a PL/SQL block; SQL*Plus took it as its own undeclared bind (SP2-0552), and T1 silently did not run until I checked the row counts. The compound trigger needed care to understand which section may query the table.</p>
+<p><b>What I would improve with more time.</b> Load the holiday list from the official gazette each year instead of typing it (Eid dates are only estimates now); add a second compound trigger for <code>spare_part</code> stock; send an SMS alert to the district officer when an action is denied many times by the same user; and use Oracle Unified Auditing alongside my own log so that DDL is audited too.</p>
+
+</body></html>

@@ -1,0 +1,123 @@
+
+PL/SQL procedure successfully completed.
+
+
+View created.
+
+
+Role created.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Role created.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Role created.
+
+
+Grant succeeded.
+
+
+Role created.
+
+
+Grant succeeded.
+
+
+User created.
+
+
+User created.
+
+
+User created.
+
+
+User created.
+
+
+User created.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+GRANTEE 	 PRIVILEGE  TABLE_NAME
+---------------- ---------- ------------------------------
+WP_AUDITOR_ROLE  SELECT     VW_AUDIT_LOG
+WP_OFFICER_ROLE  EXECUTE    FN_DOWNTIME_DAYS
+WP_OFFICER_ROLE  EXECUTE    FN_IS_VALID_WP_CODE
+WP_OFFICER_ROLE  EXECUTE    PKG_WATERPOINT_MAINT
+WP_OFFICER_ROLE  EXECUTE    PRC_RESTOCK_PART
+WP_OFFICER_ROLE  EXECUTE    PRC_SEARCH_WATER_POINTS
+WP_OFFICER_ROLE  SELECT     VW_LOW_STOCK_PARTS
+WP_VIEWER_ROLE	 EXECUTE    FN_FUNCTIONALITY_RATE
+WP_VIEWER_ROLE	 SELECT     VW_DISTRICT_FUNCTIONALITY
+WP_VIEWER_ROLE	 SELECT     VW_MONTHLY_TICKET_SUMMARY
+WP_VIEWER_ROLE	 SELECT     VW_OPEN_TICKETS
+WP_VIEWER_ROLE	 SELECT     VW_WATER_POINT_DETAILS
+
+12 rows selected.
+
+
+GRANTEE 	 GRANTED_ROLE
+---------------- --------------------------------------------------------------------------------------------------------------------------------
+WP_APP		 WP_APP_ROLE
+WP_APP_ROLE	 WP_OFFICER_ROLE
+WP_AUDITOR	 WP_AUDITOR_ROLE
+WP_OFFICER	 WP_OFFICER_ROLE
+WP_OFFICER_ROLE  WP_VIEWER_ROLE
+WP_VIEWER	 WP_VIEWER_ROLE
+
+6 rows selected.
+
+
+no rows selected
+

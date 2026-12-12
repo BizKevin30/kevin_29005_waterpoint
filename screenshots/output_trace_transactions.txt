@@ -1,0 +1,71 @@
+﻿
+PL/SQL procedure successfully completed.
+
+Test clock set to Sat 12-Dec-2026
+
+PL/SQL procedure successfully completed.
+
+
+Session altered.
+
+
+Session altered.
+
+
+PL/SQL procedure successfully completed.
+
+T1 rows updated: 300
+
+PL/SQL procedure successfully completed.
+
+
+PL/SQL procedure successfully completed.
+
+
+Rollback complete.
+
+
+VALUE
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+C:\APP\KEVIN\PRODUCT\26AI\diag\rdbms\free\free\trace\free_ora_18796_T1_BULK.trc
+
+1 row selected.
+
+
+Session altered.
+
+
+PL/SQL procedure successfully completed.
+
+T2 rows updated: 300
+
+PL/SQL procedure successfully completed.
+
+
+PL/SQL procedure successfully completed.
+
+
+Rollback complete.
+
+
+VALUE
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+C:\APP\KEVIN\PRODUCT\26AI\diag\rdbms\free\free\trace\free_ora_18796_T2_ROWBYROW.trc
+
+1 row selected.
+
+
+PL/SQL procedure successfully completed.
+
+Audit rows written by the two transactions (statement-level trigger):
+
+REASON
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TABLE_NAME   OPERAT AUDIT_ROWS ROWS_CHANGED
+------------ ------ ---------- ------------
+Weekend, not a holiday [test clock 2026-12-12]
+MAINT_TICKET UPDATE	   301		600
+
+
+1 row selected.
+

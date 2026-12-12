@@ -1,0 +1,82 @@
+﻿===== 1. The 20 most recent attempts =====
+
+  AUDIT_ID DB_USER	AT		    TABLE_NAME	   OPERAT RESULT   ROW_COUNT REASON
+---------- ------------ ------------------- -------------- ------ ------- ---------- -------------------------------------------------------
+       639 WP_APP	2026-12-11 17:10:56 WATER_POINT    UPDATE DENIED	     WEEKDAY (Friday)
+       638 WP_APP	2026-12-11 17:10:56 WATER_POINT    UPDATE DENIED	     WEEKDAY (Friday)
+       637 WP_APP	2026-12-11 17:10:05 WATER_POINT    UPDATE DENIED	     WEEKDAY (Friday)
+       636 WP_APP	2026-12-11 17:09:04 WATER_POINT    UPDATE DENIED	     WEEKDAY (Friday)
+       635 WP_APP	2026-12-11 17:09:04 WATER_POINT    UPDATE DENIED	     WEEKDAY (Friday)
+       634 WP_APP	2026-12-11 17:09:04 WATER_POINT    UPDATE DENIED	     WEEKDAY (Friday)
+       633 KEVIN_ADMIN	2026-12-11 17:08:34 MAINT_TICKET   UPDATE ALLOWED	  31 System job (DBMS_SCHEDULER)
+       632 KEVIN_ADMIN	2026-12-11 17:08:34 ESCALATION	   UPDATE ALLOWED	     System job (DBMS_SCHEDULER)
+       631 KEVIN_ADMIN	2026-12-11 17:04:38 MAINT_TICKET   UPDATE ALLOWED	   1 Weekend, not a holiday [test clock 2026-12-12]
+       630 KEVIN_ADMIN	2026-12-11 17:04:38 MAINT_TICKET   UPDATE ALLOWED	   1 Weekend, not a holiday [test clock 2026-12-12]
+       629 KEVIN_ADMIN	2026-12-11 17:04:38 MAINT_TICKET   UPDATE ALLOWED	   1 Weekend, not a holiday [test clock 2026-12-12]
+       628 KEVIN_ADMIN	2026-12-11 17:04:38 MAINT_TICKET   UPDATE ALLOWED	   1 Weekend, not a holiday [test clock 2026-12-12]
+       627 KEVIN_ADMIN	2026-12-11 17:04:38 MAINT_TICKET   UPDATE ALLOWED	   1 Weekend, not a holiday [test clock 2026-12-12]
+       626 KEVIN_ADMIN	2026-12-11 17:04:38 MAINT_TICKET   UPDATE ALLOWED	   1 Weekend, not a holiday [test clock 2026-12-12]
+       625 KEVIN_ADMIN	2026-12-11 17:04:38 MAINT_TICKET   UPDATE ALLOWED	   1 Weekend, not a holiday [test clock 2026-12-12]
+       624 KEVIN_ADMIN	2026-12-11 17:04:38 MAINT_TICKET   UPDATE ALLOWED	   1 Weekend, not a holiday [test clock 2026-12-12]
+       623 KEVIN_ADMIN	2026-12-11 17:04:38 MAINT_TICKET   UPDATE ALLOWED	   1 Weekend, not a holiday [test clock 2026-12-12]
+       622 KEVIN_ADMIN	2026-12-11 17:04:38 MAINT_TICKET   UPDATE ALLOWED	   1 Weekend, not a holiday [test clock 2026-12-12]
+       621 KEVIN_ADMIN	2026-12-11 17:04:38 MAINT_TICKET   UPDATE ALLOWED	   1 Weekend, not a holiday [test clock 2026-12-12]
+       620 KEVIN_ADMIN	2026-12-11 17:04:38 MAINT_TICKET   UPDATE ALLOWED	   1 Weekend, not a holiday [test clock 2026-12-12]
+
+20 rows selected.
+
+===== 2. Denied attempts per user per day (security monitoring) =====
+
+DB_USER      DAY	   DENIED
+------------ --------- ----------
+KEVIN_ADMIN  11-DEC-26	       12
+WP_APP	     11-DEC-26		6
+WP_OFFICER   11-DEC-26		2
+
+3 rows selected.
+
+===== 3. Allowed vs denied per table and operation =====
+
+TABLE_NAME     OPERAT	 ALLOWED     DENIED
+-------------- ------ ---------- ----------
+ESCALATION     UPDATE	       1	  0
+FAULT_REPORT   INSERT	       2	  0
+MAINT_TICKET   DELETE	       0	  2
+MAINT_TICKET   INSERT	       2	  0
+MAINT_TICKET   UPDATE	     606	  0
+SPARE_PART     DELETE	       2	  0
+SPARE_PART     INSERT	       2	  6
+SPARE_PART     UPDATE	       2	  0
+WATER_POINT    UPDATE	       2	 12
+
+9 rows selected.
+
+===== 4. Why actions were denied =====
+
+REASON							  ATTEMPTS
+------------------------------------------------------- ----------
+WEEKDAY (Friday)						10
+WEEKDAY (Wednesday)						 8
+PUBLIC HOLIDAY: Boxing Day					 2
+
+3 rows selected.
+
+===== 5. Use of the test clock (must only ever be KEVIN_ADMIN) =====
+
+DB_USER      ATTEMPTS_UNDER_TEST_CLOCK
+------------ -------------------------
+KEVIN_ADMIN			   627
+
+1 row selected.
+
+===== 6. Upcoming holidays (the "upcoming month" window used by the rule) =====
+
+HOLIDAY_D DAY	       HOLIDAY_NAME									I
+--------- ------------ -------------------------------------------------------------------------------- -
+25-DEC-26 Fri	       Christmas Day									N
+26-DEC-26 Sat	       Boxing Day									N
+01-JAN-27 Fri	       New Year's Day									N
+02-JAN-27 Sat	       Day after New Year's Day 							N
+
+4 rows selected.
+
