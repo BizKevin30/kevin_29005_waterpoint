@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Report a fault{% endblock %}
+{% block content %}
+<h1>Report a broken water point <small>works offline: reports are queued on this device and sent when the connection returns</small></h1>
+<div class="grid2">
+<section class="card">
+  <form method="post" id="report-form" autocomplete="off">
+    <label>Water point code <small>painted on the tap stand, e.g. 6GCF8VMP+G67</small>
+      <input name="code" required maxlength="20" pattern="[23456789CFGHJMPQRVWXcfghjmpqrvwx]{8}\+[23456789CFGHJMPQRVWXcfghjmpqrvwx]{2,3}" placeholder="6GCF8VMP+G67"></label>
+    <label>What is wrong?
+      <select name="category" required>
+        {% for v, l in faults %}<option value="{{ v }}">{{ l }}</option>{% endfor %}
+      </select></label>
+    <label>Your phone <small>only a SHA-256 fingerprint is stored, never the number</small>
+      <input name="phone" required inputmode="tel" placeholder="0788123456"></label>
+    <label>Details (optional)
+      <textarea name="description" maxlength="300" rows="3"></textarea></label>
+    <button type="submit">Send report</button>
+  </form>
+</section>
+<section class="card">
+  <h2>Result</h2>
+  {% if result %}
+    {% if result.ok %}
+      <div class="banner ok">✔ {{ 'Report added to the open ticket' if result.outcome == 'LINKED' else 'New ticket created' }}: <code>{{ result.ref }}</code></div>
+    {% else %}
+      <div class="banner error">⛔ {{ result.message }}{% if result.code %} <small>(ORA-{{ result.code }})</small>{% endif %}</div>
+      {% if result.code == 20100 %}<p class="note">This is the Phase VI rule enforced by an Oracle trigger: the app cannot bypass it. The attempt is in the audit log.</p>{% endif %}
+    {% endif %}
+  {% else %}
+    <p class="note">The database validates the code, blocks duplicates from the same phone within 24 h, links confirmations to an open ticket, computes priority and the SLA deadline.</p>
+  {% endif %}
+  <h2>Offline queue <small id="queue-count"></small></h2>
+  <ul id="queue" class="queue"></ul>
+  <button class="ghost" id="sync-now">Sync now</button>
+</section>
+</div>
+{% endblock %}

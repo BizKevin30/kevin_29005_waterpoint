@@ -1,0 +1,32 @@
+﻿
+PL/SQL procedure successfully completed.
+
+
+PL/SQL procedure successfully completed.
+
+
+PL/SQL procedure successfully completed.
+
+
+PL/SQL procedure successfully completed.
+
+
+PL/SQL procedure successfully completed.
+
+
+JOB_NAME		 ENABL STATE		     RUN_COUNT FAILURE_COUNT NEXT_RUN
+------------------------ ----- -------------------- ---------- ------------- ------------------------------------
+WP_NIGHTLY_ESCALATION	 TRUE  SCHEDULED		     1		   0 2026-12-13 02:00 AFRICA/KIGALI
+
+
+STARTED 	    STATUS     RUN_DURATION								   ADDITIONAL_INFO
+------------------- ---------- --------------------------------------------------------------------------- ------------------------------------------------------------
+2026-12-12 03:08:34 SUCCEEDED  +000 00:00:00
+
+Audit rows written by the background job (system process, allowed even on a weekday):
+
+DB_USER      TABLE_NAME 														      OPERAT RESULT   ROW_COUNT REASON
+------------ -------------------------------------------------------------------------------------------------------------------------------- ------ ------- ---------- --------------------------------
+KEVIN_ADMIN  ESCALATION 														      UPDATE ALLOWED		System job (DBMS_SCHEDULER)
+KEVIN_ADMIN  MAINT_TICKET														      UPDATE ALLOWED	     31 System job (DBMS_SCHEDULER)
+

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}District officer{% endblock %}
+{% block content %}
+<h1>District officer <small>assign → repair → community confirmation (pkg_waterpoint_maint)</small></h1>
+<section class="card">
+  <table class="data">
+    <thead><tr><th>Ticket</th><th>Status</th><th>Fault</th><th>Priority</th><th>Days</th><th>Point</th><th>District</th><th>Technician</th><th>Action</th></tr></thead>
+    <tbody>
+    {% for t in tickets %}
+      <tr>
+        <td><code>{{ t.ticket_ref }}</code></td>
+        <td><span class="chip {{ t.status | chip }}">● {{ t.status.replace('_',' ').title() }}</span>
+            {% if t.is_overdue == 'Y' %}<span class="chip critical">▲ Overdue</span>{% endif %}</td>
+        <td>{{ fault_label.get(t.fault_category, t.fault_category) }}</td>
+        <td class="num">{{ '%.1f' % t.priority_score }}</td>
+        <td class="num">{{ t.days_open }}</td>
+        <td><code>{{ t.wpdx_code }}</code></td>
+        <td>{{ t.district }}</td>
+        <td>{{ t.technician or '—' }}</td>
+        <td class="actions">
+          {% if t.status in ('OPEN', 'ASSIGNED') %}
+          <form method="post" action="{{ url_for('officer_action', ticket_id=t.ticket_id, action='assign') }}">
+            <button class="small">{{ 'Assign' if t.status == 'OPEN' else 'Reassign' }}</button></form>
+          {% endif %}
+          {% if t.status in ('ASSIGNED', 'IN_PROGRESS') %}
+          <form method="post" action="{{ url_for('officer_action', ticket_id=t.ticket_id, action='repair') }}" class="inline">
+            <input name="hours" value="2" size="2" title="labour hours">
+            <input name="parts" placeholder="TAP-BIB-15:1" size="12" title="parts CODE:QTY,...">
+            <select name="flow"><option>PASS</option><option>FAIL</option></select>
+            <button class="small">Record repair</button></form>
+          {% endif %}
+          {% if t.status == 'RESOLVED' %}
+          <form method="post" action="{{ url_for('officer_action', ticket_id=t.ticket_id, action='confirm') }}" class="inline">
+            <button class="small" name="ok" value="Y">Water flows ✔</button>
+            <button class="small ghost" name="ok" value="N">Still broken</button></form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

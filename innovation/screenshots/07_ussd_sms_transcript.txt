@@ -1,0 +1,41 @@
+USSD / SMS session transcript - live run against tue_29005_kevin_waterpoint_db, 2026-12-11 17:10 (a Friday)
+Request format: Africa's Talking (sessionId, serviceCode, phoneNumber, text = answers joined by *)
+
+POST /ussd text=""
+   < CON Water point service
+   < 1. Report a broken water point
+   < 2. Check my ticket
+
+POST /ussd text="1"
+   < CON Enter the water point code painted on the tap stand:
+
+POST /ussd text="1*6GCF8WW4+4H6"
+   < CON What is wrong?
+   < 1. No water
+   < 2. Leak
+   < 3. Broken tap
+   < 4. Pump failure
+   < 5. Pipe burst
+   < 6. Dirty / bad water
+   < 7. Low flow
+   < 8. Other
+
+POST /ussd text="1*6GCF8WW4+4H6*2"
+   < END ACTION DENIED: Update on WATER_POINT is not allowed today - WEEKDAY (Friday). Changes are only allowed on weekends that are not public holidays.
+
+POST /ussd text="1*BADCODE"
+   < END Code BADCODE was not found. Check the code and dial again.
+
+POST /ussd text="2"
+   < CON Enter your ticket number (e.g. WP-2026-010001):
+
+POST /ussd text="2*WP-2026-000336"
+   < END Ticket WP-2026-000336: ASSIGNED, technician TEC-KICRO-02, open 43.3 days.
+
+POST /ussd text="2*WP-2026-999999"
+   < END Ticket not open: it is closed or the number is wrong.
+
+POST /sms text="WP 6GCF8WW4+4H6 LEAK tap dripping"
+   < ACTION DENIED: Update on WATER_POINT is not allowed today - WEEKDAY (Friday). Changes are only allowed on weekends that are not public holidays.
+POST /sms text="hello"
+   < Send: WP <water point code> <NO_WATER|LEAK|BROKEN_TAP|...>

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}USSD / SMS simulator{% endblock %}
+{% block content %}
+<h1>USSD and SMS channels <small>local simulator posting to /ussd and /sms in the Africa's Talking request format</small></h1>
+<div class="grid2">
+<section class="card phone">
+  <h2>USSD *384*29005#</h2>
+  <label>Phone number <input id="u-phone" value="0788123456"></label>
+  <pre id="u-screen" class="screen">Press "Dial" to start.</pre>
+  <div class="row"><input id="u-input" placeholder="reply (1, code, 2 ...)"><button id="u-send">Send</button></div>
+  <div class="row"><button class="ghost" id="u-dial">Dial</button></div>
+  <p class="note">Sample codes: {% for s in sample %}<code>{{ s }}</code> {% endfor %}</p>
+</section>
+<section class="card phone">
+  <h2>SMS to the short code</h2>
+  <label>From <input id="s-phone" value="0788765432"></label>
+  <label>Message <input id="s-text" value="WP {{ sample[0] if sample else '6GCF8VMP+G67' }} LEAK tap dripping"></label>
+  <button id="s-send">Send SMS</button>
+  <pre id="s-reply" class="screen"></pre>
+</section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+let session = null, path = [];
+const screen = document.getElementById('u-screen');
+async function ussd() {
+  const body = new URLSearchParams({sessionId: session, serviceCode: '*384*29005#',
+    phoneNumber: document.getElementById('u-phone').value, text: path.join('*')});
+  const r = await fetch('/ussd', {method: 'POST', body});
+  const t = await r.text();
+  screen.textContent = t.replace(/^(CON|END) /, '');
+  if (t.startsWith('END')) { session = null; path = []; screen.textContent += '\n\n[session ended]'; }
+}
+document.getElementById('u-dial').onclick = () => { session = 'sim-' + Date.now(); path = []; ussd(); };
+document.getElementById('u-send').onclick = () => {
+  if (!session) return;
+  const i = document.getElementById('u-input'); path.push(i.value.trim()); i.value = ''; ussd();
+};
+document.getElementById('s-send').onclick = async () => {
+  const body = new URLSearchParams({from: document.getElementById('s-phone').value, text: document.getElementById('s-text').value});
+  const r = await fetch('/sms', {method: 'POST', body});
+  document.getElementById('s-reply').textContent = await r.text();
+};
+</script>
+{% endblock %}

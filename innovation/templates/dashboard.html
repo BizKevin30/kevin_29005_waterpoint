@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="viz-root">
+<h1>Water point functionality <small>live from Oracle · {{ now.strftime('%d %b %Y %H:%M') }}</small></h1>
+
+<section class="tiles">
+  <div class="tile"><span class="tile-label">Functional water points</span>
+    <span class="tile-value">{{ '%.1f' % national }}<em>%</em></span>
+    <span class="tile-sub">fn_functionality_rate(NULL)</span></div>
+  <div class="tile"><span class="tile-label">Open repair tickets</span>
+    <span class="tile-value">{{ kpi.open_tickets }}</span>
+    <span class="tile-sub">waiting, assigned or in progress</span></div>
+  <div class="tile"><span class="tile-label">Past SLA deadline</span>
+    <span class="tile-value">{{ kpi.overdue or 0 }}</span>
+    <span class="tile-sub"><span class="chip critical">▲ overdue</span> escalated nightly</span></div>
+  <div class="tile"><span class="tile-label">People at broken points</span>
+    <span class="tile-value">{{ '{:,}'.format(people) }}</span>
+    <span class="tile-sub">population served, points not functional</span></div>
+</section>
+
+<div class="grid2">
+<section class="card">
+  <div class="card-head">
+    <h2>Functional points by district <small>% of water points</small></h2>
+    <button class="ghost" data-toggle="tbl-district">Table view</button>
+  </div>
+  <div class="hbars" id="chart-district" role="img" aria-label="Bar chart of functionality percent by district">
+    {% for d in districts %}
+    <div class="hbar-row" data-tip="{{ d.district }}: {{ d.functionality_pct }}% functional · {{ d.total_points }} points · {{ '{:,}'.format(d.people_affected) }} people affected">
+      <span class="hbar-label">{{ d.district }}</span>
+      <span class="hbar-track"><span class="hbar" style="width: {{ d.functionality_pct }}%"></span></span>
+      <span class="hbar-value">{{ '%.0f' % d.functionality_pct }}%</span>
+    </div>
+    {% endfor %}
+  </div>
+  <table class="data hidden" id="tbl-district">
+    <thead><tr><th>District</th><th>Points</th><th>Functional</th><th>Needs repair</th><th>Not functional</th><th>%</th><th>People affected</th></tr></thead>
+    <tbody>{% for d in districts %}<tr><td>{{ d.district }}</td><td>{{ d.total_points }}</td><td>{{ d.functional }}</td><td>{{ d.needs_repair }}</td><td>{{ d.non_functional }}</td><td>{{ d.functionality_pct }}</td><td>{{ '{:,}'.format(d.people_affected) }}</td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Repair tickets opened per month <small>2026</small></h2>
+    <button class="ghost" data-toggle="tbl-month">Table view</button>
+  </div>
+  {% set maxm = (months | map(attribute='tickets_opened') | max) if months else 1 %}
+  <div class="cols" id="chart-month" role="img" aria-label="Column chart of tickets opened per month">
+    {% for m in months %}
+    <div class="col" data-tip="{{ m.month }}: {{ m.tickets_opened }} opened · {{ m.tickets_closed }} closed · {{ m.sla_breaches }} past SLA · avg downtime {{ m.avg_downtime_days or '–' }} days">
+      <span class="col-bar" style="height: {{ (100 * m.tickets_opened / maxm) | round(1) }}%"></span>
+      <span class="col-label">{{ m.month[5:] }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  <p class="note">Hover a column for closed tickets, SLA breaches and downtime. December is a partial month.</p>
+  <table class="data hidden" id="tbl-month">
+    <thead><tr><th>Month</th><th>Opened</th><th>Closed</th><th>Past SLA</th><th>Avg downtime (days)</th></tr></thead>
+    <tbody>{% for m in months %}<tr><td>{{ m.month }}</td><td>{{ m.tickets_opened }}</td><td>{{ m.tickets_closed }}</td><td>{{ m.sla_breaches }}</td><td>{{ m.avg_downtime_days }}</td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+</div>
+
+<section class="card">
+  <div class="card-head"><h2>Highest-priority open tickets <small>vw_open_tickets (read-only view)</small></h2></div>
+  <table class="data">
+    <thead><tr><th>Ticket</th><th>Status</th><th>Fault</th><th>Priority</th><th>Days open</th><th>Water point</th><th>District / sector</th><th>People</th><th>Technician</th></tr></thead>
+    <tbody>
+    {% for t in tickets %}
+      <tr>
+        <td><code>{{ t.ticket_ref }}</code></td>
+        <td><span class="chip {{ t.status | chip }}">{{ '●' }} {{ t.status.replace('_',' ').title() }}</span>
+            {% if t.is_overdue == 'Y' %}<span class="chip critical">▲ Overdue</span>{% endif %}</td>
+        <td>{{ fault_label.get(t.fault_category, t.fault_category) }}</td>
+        <td class="num">{{ '%.1f' % t.priority_score }}</td>
+        <td class="num">{{ t.days_open }}</td>
+        <td><code>{{ t.wpdx_code }}</code></td>
+        <td>{{ t.district }} / {{ t.sector }}</td>
+        <td class="num">{{ t.population_served or '–' }}</td>
+        <td>{{ t.technician or '—' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+<div id="tip" class="tip" role="tooltip" hidden></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+// table-view toggles
+document.querySelectorAll('[data-toggle]').forEach(b => b.addEventListener('click', () => {
+  const t = document.getElementById(b.dataset.toggle);
+  t.classList.toggle('hidden');
+  b.textContent = t.classList.contains('hidden') ? 'Table view' : 'Hide table';
+}));
+// hover tooltip: hit target is the whole row / column slot, not just the mark
+const tip = document.getElementById('tip');
+document.querySelectorAll('[data-tip]').forEach(el => {
+  el.addEventListener('mousemove', e => {
+    tip.textContent = el.dataset.tip; tip.hidden = false;
+    tip.style.left = (e.pageX + 14) + 'px'; tip.style.top = (e.pageY - 10) + 'px';
+    el.classList.add('hover');
+  });
+  el.addEventListener('mouseleave', () => { tip.hidden = true; el.classList.remove('hover'); });
+});
+</script>
+{% endblock %}
