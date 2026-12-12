@@ -1,0 +1,19 @@
+
+DISTRICT     CLOSED_TICKETS AVG_DOWNTIME_DAYS NATIONAL_AVG DOWNTIME_RANK BREACH_RANK SLA_BREACH_PCT
+------------ -------------- ----------------- ------------ ------------- ----------- --------------
+Rwamagana		  5		 18.7	      11.6	       1	   2		 80
+Nyamagabe		 18		 14.2	      11.6	       2	   3	       72.2
+Bugesera		 15		 13.3	      11.6	       3	   7		 60
+Ngoma			  6		 12.9	      11.6	       4	   1	       83.3
+Kicukiro		230		 12.8	      11.6	       5	   4	       63.9
+Ruhango 		126		 12.7	      11.6	       6	   8		 54
+Nyanza			  8		 12.4	      11.6	       7	   5	       62.5
+Gicumbi 		156		 12.2	      11.6	       8	   6	       60.3
+Rulindo 		341		 11.9	      11.6	       9	   9	       46.9
+Huye			  5		  9.1	      11.6	      10	  10		 40
+Karongi 		 30		    8	      11.6	      11	  12	       33.3
+Gasabo			 11		  7.2	      11.6	      12	  11	       36.4
+Gatsibo 		  7		  5.6	      11.6	      13	  13	       28.6
+
+13 rows selected.
+

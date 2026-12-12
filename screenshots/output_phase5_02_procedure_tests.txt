@@ -1,0 +1,39 @@
+P3.1	PASS  prc_escalate_overdue_tickets | nightly run: 0 escalations created; IN OUT total = 100 + open tickets
+P3.2	PASS  prc_escalate_overdue_tickets | second run the same night creates no duplicates
+P1.1	PASS  prc_register_technician | new Rulindo technician gets next code
+P1.2	PASS  prc_register_technician | lower-case district, +250 phone with spaces
+P1.3	PASS  prc_register_technician | bad phone number
+P1.4	PASS  prc_register_technician | unknown district
+P2.1	PASS  prc_restock_part | IN OUT stock goes from seen value to seen + 5
+P2.2	PASS  prc_restock_part | lower-case code, stock reaches exactly the reorder level -> flag Y
+P2.3	PASS  prc_restock_part | stale IN value refused (optimistic lock)
+P2.4	PASS  prc_restock_part | quantity 0 refused
+K1.1	PASS  register_fault | first report creates a ticket
+K1.2	PASS  register_fault | point status follows the fault
+K1.3	PASS  register_fault | second person, lower-case input: linked to same ticket
+K1.4	PASS  register_fault | report_count increased to 2
+K1.5	PASS  register_fault | same reporter again within 24 h (e_duplicate_report)
+K1.6	PASS  register_fault | unknown water point code (e_invalid_code)
+K1.7	PASS  register_fault | unsupported channel
+K2.1	PASS  assign_technician | ticket assigned to least-busy technician TEC-KICRO-03 (3 jobs)
+K2.2	PASS  assign_technician | cannot assign a CLOSED ticket (e_ticket_state)
+K2.3	PASS  assign_technician | unknown ticket
+T1.1	PASS  record_repair | short stock raises e_insufficient_stock
+T1.2	PASS  record_repair | repairs/coupling stock/status unchanged after rollback to savepoint
+K3.1	PASS  record_repair | failed flow test keeps ticket IN_PROGRESS (labour 1.5 h x 3000 = 4500)
+K3.2	PASS  record_repair | PASS -> RESOLVED; cost 2x3000 + 6500 + 3x3500 = 23000 (duplicate part merged)
+K3.3	PASS  record_repair | 100 labour hours rejected
+K4.1	PASS  close_ticket | community says "still no water" -> back to ASSIGNED
+K4.2	PASS  close_ticket | confirmed -> CLOSED with downtime >= 0
+K4.3	PASS  close_ticket | closing twice is refused
+K4.4	PASS  close_ticket | confirmation must be Y or N
+K5.1	PASS  pkg_waterpoint_maint | hash_phone is private: not listed in the package spec
+===== T2: rolled back - the test ticket does not exist any more
+
+TEST_TICKETS_LEFT
+-----------------
+		0
+
+TEST_TECHNICIANS_LEFT
+---------------------
+		    0

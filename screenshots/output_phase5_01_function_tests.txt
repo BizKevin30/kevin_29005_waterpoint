@@ -1,0 +1,26 @@
+F1.1	PASS  fn_get_param | SLA for no-water faults
+F1.2	PASS  fn_get_param | lower case name with spaces is accepted
+F1.3	PASS  fn_get_param | unknown setting raises a clear error
+F2.1	PASS  fn_priority_score | 400 people, no water, new ticket: 400/100 x 1
+F2.2	PASS  fn_priority_score | 7 days open and 2 reports: 4 x 2 x 1.1
+F2.3	PASS  fn_priority_score | unknown population uses DEFAULT_POPULATION: 150/100 x 1
+F2.4	PASS  fn_priority_score | negative days open rejected
+F2.5	PASS  fn_priority_score | unknown water point rejected
+F3.1	PASS  fn_downtime_days | closed ticket = closed - opened
+F3.2	PASS  fn_downtime_days | rejected (false) report has 0 downtime
+F3.3	PASS  fn_downtime_days | open ticket counts up to the as-of date
+F3.4	PASS  fn_downtime_days | unknown ticket rejected
+F4.1	PASS  fn_functionality_rate | national rate equals independent count
+F4.2	PASS  fn_functionality_rate | Rulindo rate equals the summary view
+F4.3	PASS  fn_functionality_rate | smallest district (2-3 points) still correct
+F4.4	PASS  fn_functionality_rate | unknown district rejected
+F5.1	PASS  fn_sla_due_date | NO_WATER -> +7 days
+F5.2	PASS  fn_sla_due_date | LEAK (still gives water) -> +14 days, crosses month end
+F5.3	PASS  fn_sla_due_date | year boundary: opened 28 Dec, PIPE_BURST -> 4 Jan
+F5.4	PASS  fn_sla_due_date | unknown category rejected
+F5.5	PASS  fn_sla_due_date | missing opening date rejected
+F6.1	PASS  fn_is_valid_wp_code | existing code 6G9F8J49+3CF
+F6.2	PASS  fn_is_valid_wp_code | same code typed in lower case with spaces
+F6.3	PASS  fn_is_valid_wp_code | well-formed but unknown code
+F6.4	PASS  fn_is_valid_wp_code | SQL injection text is just "invalid"
+F6.5	PASS  fn_is_valid_wp_code | NULL code

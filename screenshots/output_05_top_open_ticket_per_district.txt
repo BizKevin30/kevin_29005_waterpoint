@@ -1,0 +1,10 @@
+
+DISTRICT     TICKET_REF 	  WPDX_CODE	 PRIORITY_SCORE  DAYS_OPEN PEOPLE_WAITING DISTRICT_SHARE_PCT
+------------ -------------------- -------------- -------------- ---------- -------------- ------------------
+Kicukiro     WP-2026-000336	  6GCG23GR+CQG		 125.56       43.3	     1746		19.6
+Ruhango      WP-2026-000985	  6G9FQW95+C5C		  47.76       11.4	     1651		20.1
+Rulindo      WP-2026-000677	  6GCG524G+WWW		  42.81       17.2	     1237		  48
+Gicumbi      WP-2026-000920	  6GCF9XPH+P7W		  27.83        5.1	     1241		12.3
+
+4 rows selected.
+
