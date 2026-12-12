@@ -118,8 +118,24 @@ WHERE  holiday_date = TRUNC(p_date)
 <img src="../screenshots/phase6_10_scheduler_job_audited.png" alt="job evidence">
 
 <h2>8. Feedback</h2>
-<p><b>What worked well.</b> Putting the whole rule in one package (<code>pkg_restriction.check_dml</code>) meant the eight simple triggers are three lines each, and a change to the rule is made in one place. The autonomous audit procedure worked on the first test, and seeing denied rows in the log after a rollback made the idea of an autonomous transaction concrete for me. The TKPROF comparison was the most convincing part: the numbers showed why binds and set-based SQL matter much better than a rule written in a slide.</p>
-<p><b>What was difficult.</b> Testing a date rule on the wrong day: changing the server clock would affect every user, so I designed a test clock so that it is safe (admin only, session only, audited). PL/SQL also refused to call package-private functions inside SQL (PLS-00231), so I had to assign them to variables first. In the trace script I first wrote <code>:v_days</code> inside a PL/SQL block; SQL*Plus took it as its own undeclared bind (SP2-0552), and T1 silently did not run until I checked the row counts. The compound trigger needed care to understand which section may query the table.</p>
-<p><b>What I would improve with more time.</b> Load the holiday list from the official gazette each year instead of typing it (Eid dates are only estimates now); add a second compound trigger for <code>spare_part</code> stock; send an SMS alert to the district officer when an action is denied many times by the same user; and use Oracle Unified Auditing alongside my own log so that DDL is audited too.</p>
-
+<p><b>What worked well.</b> The best decision in this phase was to write the rule only once. All nine triggers call the same procedure,
+<code>pkg_restriction.check_dml</code>, so each simple trigger is three lines long and, if the rule changes (for example to allow Saturday
+mornings only), I edit one package and nothing else. The autonomous audit procedure was the part that taught me the most: I had read that an
+autonomous transaction "commits independently", but I only really understood it when I ran a denied INSERT, saw ORA-20100, and still found the
+DENIED row in <code>audit_log</code> afterwards. The TKPROF comparison was also convincing. I expected the bind-variable version to be faster;
+I did not expect parsing alone in the row-by-row version (0.66 s of CPU) to cost more than the whole set-based transaction.</p>
+<p><b>What was difficult.</b> The hardest problem was testing a rule that depends on today's date when today is a Friday. Changing the
+computer's clock would have affected every user and the scheduler, so I built a test clock that only the administrator can set, that lives
+only in one session, and that is written into every audit row as <code>[test clock …]</code> so a test can never be mistaken for real
+activity. The compound trigger also needed careful thought: counting a technician's open tickets inside a row-level trigger would read the
+table that is being changed (ORA-04091, mutating table), so the rows are only collected per row and the count is done once, after the
+statement. I also lost time on two errors that were not about the rule itself: PLS-00231 (a private package function cannot be used inside
+a SQL statement, so I had to put the result in a variable first), and an SP2-0552 error in my trace script,
+where I wrote <code>:v_days</code> inside PL/SQL. SQL*Plus treated it as its own undeclared variable, the traced UPDATE never ran, and I only
+noticed because the row count was missing. Since then I check the row counts before I trust any result.</p>
+<p><b>What I would improve with more time.</b> First, the holiday table: Eid dates are only estimates today, and the list must be retyped every
+year, so I would load it from the official government announcement each January. Second, I would add a compound trigger on
+<code>spare_part</code> so that stock can never be taken below zero even by a bulk statement. Third, when the same user is denied many times
+in one day, the system should send an SMS alert to the district officer instead of waiting for someone to read the audit log. Finally,
+I would switch on Oracle Unified Auditing next to my own log, so that changes to the structure of the database (DDL) are recorded too.</p>
 </body></html>
