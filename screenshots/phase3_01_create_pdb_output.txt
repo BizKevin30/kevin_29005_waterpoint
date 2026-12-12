@@ -1,0 +1,56 @@
+
+Session altered.
+
+
+Pluggable database created.
+
+
+Pluggable database altered.
+
+
+Pluggable database altered.
+
+
+Session altered.
+
+
+PL/SQL procedure successfully completed.
+
+
+HTTPS_PORT
+----------
+      5505
+
+
+Session altered.
+
+
+    CON_ID NAME 			    OPEN_MODE  RES
+---------- -------------------------------- ---------- ---
+	 2 PDB$SEED			    READ ONLY  NO
+	 3 FREEPDB1			    READ WRITE NO
+	 4 TUE_29005_KEVIN_WATERPOINT_DB    READ WRITE NO
+
+
+CON_NAME
+--------------------------------------------------------------------------------
+INSTANCE_NAME
+--------------------------------------------------------------------------------
+STATE
+--------------
+FREEPDB1
+free
+OPEN
+
+TUE_29005_KEVIN_WATERPOINT_DB
+free
+OPEN
+
+CON_NAME
+--------------------------------------------------------------------------------
+INSTANCE_NAME
+--------------------------------------------------------------------------------
+STATE
+--------------
+
+

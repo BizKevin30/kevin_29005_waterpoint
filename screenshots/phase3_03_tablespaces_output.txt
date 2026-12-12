@@ -1,0 +1,22 @@
+
+Session altered.
+
+
+Tablespace created.
+
+
+Tablespace created.
+
+
+Tablespace created.
+
+
+User altered.
+
+
+TABLESPACE_NAME    CONTENTS		 STATUS
+------------------ --------------------- ---------
+WATERPOINT_DATA    PERMANENT		 ONLINE
+WATERPOINT_IDX	   PERMANENT		 ONLINE
+WATERPOINT_TEMP    TEMPORARY		 ONLINE
+

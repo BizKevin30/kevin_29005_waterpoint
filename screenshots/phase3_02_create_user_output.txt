@@ -1,0 +1,41 @@
+
+Session altered.
+
+
+PL/SQL procedure successfully completed.
+
+
+User altered.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+GRANTEE 	GRANTED_ROLE	ADM
+--------------- --------------- ---
+KEVIN_ADMIN	PDB_DBA 	YES
+KEVIN_ADMIN	DBA		NO
+
+
+CON_NAME			 WHO		 CONNECTED_AT
+-------------------------------- --------------- -------------------
+TUE_29005_KEVIN_WATERPOINT_DB	 KEVIN_ADMIN	 2026-12-11 16:24:45
+

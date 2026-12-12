@@ -1,0 +1,68 @@
+
+Session altered.
+
+
+NAME	  LOG_MODE     OPEN_MODE
+--------- ------------ --------------------
+FREE	  NOARCHIVELOG READ WRITE
+
+Database log mode	       No Archive Mode
+Automatic archival	       Disabled
+Archive destination	       C:\app\Kevin\product\26ai\dbhomeFree\RDBMS
+Oldest online log sequence     1
+Current log sequence	       1
+
+System altered.
+
+
+System altered.
+
+Database closed.
+Database dismounted.
+ORACLE instance shut down.
+ORACLE instance started.
+
+Total System Global Area 1603649672 bytes
+Fixed Size		    5283976 bytes
+Variable Size		  452984832 bytes
+Database Buffers	 1140850688 bytes
+Redo Buffers		    4530176 bytes
+Database mounted.
+
+Database altered.
+
+
+Database altered.
+
+
+NAME
+--------------------------------------------------------------------------------
+OPEN_MODE
+----------
+PDB$SEED
+READ ONLY
+
+FREEPDB1
+READ WRITE
+
+TUE_29005_KEVIN_WATERPOINT_DB
+READ WRITE
+
+
+
+NAME	  LOG_MODE
+--------- ------------
+FREE	  ARCHIVELOG
+
+Database log mode	       Archive Mode
+Automatic archival	       Enabled
+Archive destination	       C:\app\Kevin\product\26ai\archivelog
+Oldest online log sequence     1
+Next log sequence to archive   1
+Current log sequence	       1
+
+System altered.
+
+
+no rows selected
+

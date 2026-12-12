@@ -1,0 +1,62 @@
+===== 0. Who / where / when =====
+
+CON_NAME                         WHO             RUN_AT
+-------------------------------- --------------- --------------------------
+TUE_29005_KEVIN_WATERPOINT_DB    KEVIN_ADMIN     2026-12-11 17:33:56 -08:00
+
+1 row selected.
+
+===== 1. The PDB exists and is open =====
+
+    CON_ID NAME                             OPEN_MODE  RES OPENED
+---------- -------------------------------- ---------- --- ----------------
+         4 TUE_29005_KEVIN_WATERPOINT_DB    READ WRITE NO  2026-12-11 16:25
+
+1 row selected.
+
+===== 2. Admin user default and temporary tablespaces =====
+
+USERNAME        ACCOUNT_STATUS                   DEFAULT_TABLESPACE TEMPORARY_TABLESPA
+--------------- -------------------------------- ------------------ ------------------
+KEVIN_ADMIN     OPEN                             WATERPOINT_DATA    WATERPOINT_TEMP
+
+1 row selected.
+
+
+TABLESPACE_NAME    QUOTA
+------------------ ------------
+WATERPOINT_DATA    UNLIMITED
+WATERPOINT_IDX     UNLIMITED
+
+2 rows selected.
+
+
+GRANTED_ROLE
+--------------------------------------------------------------------------------------------------------------------------------
+PDB_DBA
+DBA
+WP_VIEWER_ROLE
+WP_APP_ROLE
+WP_AUDITOR_ROLE
+WP_OFFICER_ROLE
+
+6 rows selected.
+
+===== 3. Tablespaces: size, autoextend, max size =====
+
+TABLESPACE_NAME       SIZE_MB AUT    NEXT_MB     MAX_MB
+------------------ ---------- --- ---------- ----------
+WATERPOINT_DATA           100 YES         10       1024
+WATERPOINT_IDX             50 YES         10        500
+WATERPOINT_TEMP            50 YES         10        500
+
+3 rows selected.
+
+===== 4. Archive log mode of the database (CDB-wide) =====
+
+CDB_NAME  LOG_MODE
+--------- ------------
+FREE      ARCHIVELOG
+
+1 row selected.
+
