@@ -160,7 +160,7 @@ docs/proposal/       Phase 0 proposal
 docs/business_process/  BPMN (.drawio, .pdf, .png) + explanation
 docs/design/         normalization.md · erd.drawio/.png · data_dictionary.md (+ generators)
 docs/pipeline/       data_pipeline.drawio/.png
-docs/presentation/   tue_29005_Kevin_WaterPoint_presentation.pptx (+ Phase 0 deck)
+docs/presentation/   tue_29005_Kevin_WaterPoint_presentation.pptx + .pdf copy (+ Phase 0 deck)
 docs/phase6_report.pdf
 database/setup/      01_create_pdb.sql … 05_verify.sql
 database/ddl/ dml/ tests/   Phase IV scripts
